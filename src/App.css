@@ -2229,6 +2229,24 @@
   background: color-mix(in srgb, var(--accent) 30%, var(--card-bg));
 }
 
+/* Demo automática del gesto, una sola vez, en la primera fila elegible: sin
+   esto nadie se entera de que se puede deslizar para fijar si no lo prueba
+   al azar. Anima la tarjeta (no .cardSwipe, que es lo que mide el gesto real)
+   para no interferir con las coordenadas que lee useSwipeAccion. */
+.cardSwipe--hint .quoteCard {
+  animation: swipeHintDemo 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.7s 1;
+}
+
+@keyframes swipeHintDemo {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  35% {
+    transform: translateX(34px);
+  }
+}
+
 /* Dólar mayorista: referencia de mercado, en una línea discreta sobre las tarjetas */
 /* Dato de referencia suelto (no tiene tarjeta propia): una píldora chica y
    discreta, con la misma superficie que el resto de los chips de la app, en
@@ -2283,7 +2301,8 @@
   .quoteCard--expandida,
   .infoPanel,
   .quoteBodyContent,
-  .networkBanner {
+  .networkBanner,
+  .cardSwipe--hint .quoteCard {
     animation: none;
   }
 

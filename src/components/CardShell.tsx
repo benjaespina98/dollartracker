@@ -15,6 +15,7 @@ import { useEsMovil } from "../hooks/useEsMovil";
 import { useModalCard } from "../hooks/useModalCard";
 import { useSwipeAccion, UMBRAL_ACCION_PX } from "../hooks/useSwipeAccion";
 import { useSwipeToClose } from "../hooks/useSwipeToClose";
+import { marcarSwipeHintVisto, verSwipeHintVisto } from "../lib/swipeHint";
 import { CardBackdrop, CardCloseButton, CardFavoritoButton, CardInfoButton, CardInfoPanel } from "./ExpandedChrome";
 import { IconPin } from "./icons";
 import ShareButton from "./ShareButton";
@@ -172,6 +173,18 @@ export default function CardShell({
 
   const modoFila = esMovil && fila !== undefined && !expandida;
 
+  // La primera fila elegible (sin fijar, con el gesto disponible) se queda
+  // con la demo del swipe la primera vez que se abre la app en este
+  // dispositivo. El lazy initializer de useState corre en el orden en que
+  // React renderiza las tarjetas (de arriba hacia abajo): la primera en
+  // preguntar es la que gana, y al marcarlo visto ahí mismo (antes de que
+  // la siguiente tarjeta pregunte) ninguna otra se lo cree también.
+  const [mostrarHintSwipe] = useState(() => {
+    if (!modoFila || favorito || verSwipeHintVisto()) return false;
+    marcarSwipeHintVisto();
+    return true;
+  });
+
   const contenidoFila = fila && (
     <>
       <span className="quoteIcon">{icon}</span>
@@ -198,7 +211,7 @@ export default function CardShell({
   return (
     <>
       {expandida && <CardBackdrop onClose={cerrar} />}
-      <div className="cardSwipe" ref={fijarRef}>
+      <div className={`cardSwipe ${mostrarHintSwipe ? "cardSwipe--hint" : ""}`} ref={fijarRef}>
       {!expandida && (
         <div
           className={`cardSwipe__hint ${confirma ? "cardSwipe__hint--confirma" : ""}`}
