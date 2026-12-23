@@ -18,6 +18,11 @@ export const dolares = new Intl.NumberFormat("es-AR", {
 
 export const entero = new Intl.NumberFormat("es-AR");
 
+/** "2,70%": toFixed dejaba un punto decimal en medio de números argentinos. */
+export function porcentaje(valor: number, decimales = 2): string {
+  return `${valor.toLocaleString("es-AR", { minimumFractionDigits: decimales, maximumFractionDigits: decimales })}%`;
+}
+
 const hora = new Intl.DateTimeFormat("es-AR", {
   hour: "2-digit",
   minute: "2-digit",

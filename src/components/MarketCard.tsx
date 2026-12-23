@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { dolares, formatearFechaHora, formatearHora } from "../lib/format";
+import { dolares, formatearFechaHora, formatearHora, porcentaje } from "../lib/format";
 import type { SeriePunto } from "../hooks/useHistorico";
 import type { MarketQuote } from "../types";
 import CardShell, { type CardStatus } from "./CardShell";
@@ -67,7 +67,7 @@ export default function MarketCard({
         data
           ? `${label}: ${dolares.format(data.price)}${
               data.changePercent !== null
-                ? ` (${data.changePercent > 0 ? "+" : ""}${data.changePercent.toFixed(2)}%)`
+                ? ` (${data.changePercent > 0 ? "+" : ""}${porcentaje(data.changePercent)})`
                 : ""
             } — DollarTracker`
           : null
@@ -82,7 +82,7 @@ export default function MarketCard({
           ) : data?.changePercent != null ? (
             <Variacion
               valor={data.changePercent}
-              texto={`${Math.abs(data.changePercent).toFixed(2)}%`}
+              texto={porcentaje(Math.abs(data.changePercent))}
               title={tituloVariacion}
             />
           ) : null,
@@ -93,7 +93,7 @@ export default function MarketCard({
           {status !== "stale" && data?.changePercent != null && (
             <Variacion
               valor={data.changePercent}
-              texto={`${Math.abs(data.changePercent).toFixed(2)}%`}
+              texto={porcentaje(Math.abs(data.changePercent))}
               title={tituloVariacion}
             />
           )}

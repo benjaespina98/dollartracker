@@ -23,7 +23,7 @@ import { useEsMovil } from "./hooks/useEsMovil";
 import { useMarketData } from "./hooks/useMarketData";
 import { parsearMonto, type MonedaOrigen } from "./lib/conversion";
 import { hayAlgunDatoDesactualizado } from "./lib/estadoDatos";
-import { dolares, entero, formatearHora, pesos } from "./lib/format";
+import { dolares, entero, formatearHora, pesos, porcentaje } from "./lib/format";
 import { esClicDeNavegacionNormal } from "./lib/navegacion";
 import { prepararResumen } from "./lib/resumenImagen";
 
@@ -257,7 +257,7 @@ export default function App() {
       return [
         { etiqueta: "Precio", texto: dolares.format(data.price), destacado: true },
         ...(variacion !== null
-          ? [{ etiqueta: "Últimas 24 h", texto: `${variacion > 0 ? "+" : ""}${variacion.toFixed(2)}%` }]
+          ? [{ etiqueta: "Últimas 24 h", texto: `${variacion > 0 ? "+" : ""}${porcentaje(variacion)}` }]
           : []),
       ];
     }
@@ -358,18 +358,18 @@ export default function App() {
                           className="favMoveBtn"
                           onClick={() => mover(key, -1)}
                           disabled={i === 0}
-                          aria-label={`Subir ${nombreDeClave(key)}`}
+                          aria-label={`Mover ${nombreDeClave(key)} antes`}
                         >
-                          ▲
+                          ◀
                         </button>
                         <button
                           type="button"
                           className="favMoveBtn"
                           onClick={() => mover(key, 1)}
                           disabled={i === favoritos.length - 1}
-                          aria-label={`Bajar ${nombreDeClave(key)}`}
+                          aria-label={`Mover ${nombreDeClave(key)} después`}
                         >
-                          ▼
+                          ▶
                         </button>
                       </div>
                     )}
@@ -384,6 +384,7 @@ export default function App() {
           <Seccion
             key={section.title}
             title={section.title}
+            columnas={section.title === "Dólar" ? 3 : 2}
             action={
               section.title === "Dólar" ? (
                 <>
@@ -426,7 +427,7 @@ export default function App() {
             {MERCADOS.map(renderMercado)}
         </Seccion>
 
-        <Seccion title="Granos">{GRANOS.map(renderMercado)}</Seccion>
+        <Seccion title="Granos" columnas={2}>{GRANOS.map(renderMercado)}</Seccion>
 
         <Seccion title="Cripto">{CRIPTO.map(renderMercado)}</Seccion>
         </main>
@@ -440,7 +441,7 @@ export default function App() {
               </span>
             </div>
             <p className="footerNote">
-              Datos de DolarAPI, ArgentinaDatos, Binance, CriptoYa y Twelve Data. Valores de referencia; no
+              Datos de DolarAPI, ArgentinaDatos, Binance y Twelve Data. Valores de referencia; no
               constituyen asesoramiento financiero.
             </p>
             <nav className="footerNav" aria-label="Cotizaciones">

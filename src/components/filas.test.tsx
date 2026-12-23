@@ -62,7 +62,7 @@ describe("QuoteCard en celular", () => {
   });
 
   it("muestra la brecha como línea de detalle cuando la tiene", () => {
-    expect(quote({ brecha: 12.3 })).toContain("Brecha +12.3%");
+    expect(quote({ brecha: 12.3 })).toContain("Brecha +12,3%");
   });
 
   it("sin histórico (euro, real) la compra va en la fila, porque no hay popup para verla", () => {

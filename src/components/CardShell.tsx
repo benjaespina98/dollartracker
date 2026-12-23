@@ -115,12 +115,19 @@ export default function CardShell({
     setMostrarInfo(false);
   }, []);
 
+  const { ref: swipeRef, arrastreX, arrastrando } = useSwipeToClose(expandida, cerrar);
+
+  // Al abrirse, la tarjeta sale de la grilla: se guarda su alto para que el
+  // resto de la lista no salte detrás del popup.
+  const [altoReservado, setAltoReservado] = useState<number>();
+
   const abrir = useCallback(() => {
+    setAltoReservado(swipeRef.current?.offsetHeight);
     const activo = document.activeElement as HTMLElement | null;
     disparador.current = activo;
     abiertaConTeclado.current = !!activo?.matches?.(":focus-visible");
     setExpandida(true);
-  }, []);
+  }, [swipeRef]);
 
   // Antes el botón (i) solo aparecía con la tarjeta ya abierta: para
   // encontrarlo primero había que descubrir, sin ninguna pista, que la
@@ -154,8 +161,6 @@ export default function CardShell({
   // sobre el gráfico o los botones de rango hacía desaparecer la tarjeta que
   // se estaba mirando.
   const abrible = puedeExpandirse && !expandida;
-
-  const { ref: swipeRef, arrastreX, arrastrando } = useSwipeToClose(expandida, cerrar);
 
   // Deslizar la tarjeta cerrada de izquierda a derecha fija o desfija (como en
   // Spotify). Se engancha en el contenedor, así la tarjeta se corre sin que el
@@ -211,7 +216,7 @@ export default function CardShell({
   return (
     <>
       {expandida && <CardBackdrop onClose={cerrar} />}
-      <div className={`cardSwipe ${mostrarHintSwipe ? "cardSwipe--hint" : ""}`} ref={fijarRef}>
+      <div className={`cardSwipe ${mostrarHintSwipe ? "cardSwipe--hint" : ""}`} ref={fijarRef} style={expandida ? { minHeight: altoReservado } : undefined}>
       {!expandida && (
         <div
           className={`cardSwipe__hint ${confirma ? "cardSwipe__hint--confirma" : ""}`}
@@ -224,7 +229,9 @@ export default function CardShell({
       )}
       <section
         ref={swipeRef}
-        className={`quoteCard ${expandida ? "quoteCard--expandida" : ""} ${modoFila ? "quoteCard--fila" : ""}`}
+        className={`quoteCard ${expandida ? "quoteCard--expandida" : ""} ${
+          modoFila ? "quoteCard--fila" : expandida ? "" : "quoteCard--tarjeta"
+        }`}
         style={
           {
             "--accent": accent,

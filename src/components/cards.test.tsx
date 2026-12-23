@@ -89,7 +89,7 @@ describe("QuoteCard", () => {
   it("muestra la brecha contra el oficial cuando se la pasan", () => {
     const html = quote({ brecha: 12.345 });
     expect(html).toContain("brechaTag");
-    expect(html).toContain("+12.3%"); // toFixed no usa el separador decimal local
+    expect(html).toContain("+12,3%");
   });
 
   it("no muestra brecha en las casas que no la calculan", () => {
@@ -150,7 +150,7 @@ describe("MarketCard", () => {
 
   it("pinta de verde una variación positiva", () => {
     expect(render()).toContain("quoteVariation up");
-    expect(render()).toContain("1.08%");
+    expect(render()).toContain("1,08%");
   });
 
   it("avisa cuando el dato es una copia local vieja", () => {

@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from "react";
 import { convertir, formatearMoneda, type MonedaOrigen } from "../lib/conversion";
 import { cierreAnterior } from "../lib/fechas";
-import { formatearFechaHora, formatearHora, pesos } from "../lib/format";
+import { formatearFechaHora, formatearHora, pesos, porcentaje } from "../lib/format";
 import { tieneHistorico, useHistoricoDolar } from "../hooks/useHistorico";
 import type { Cotizacion } from "../types";
 import CardShell, { type CardStatus } from "./CardShell";
@@ -134,7 +134,7 @@ export default function QuoteCard({
             : !conHistorico
               ? `Compra ${pesos.format(data.compra)}`
               : brecha != null
-                ? `Brecha ${brecha > 0 ? "+" : ""}${brecha.toFixed(1)}%`
+                ? `Brecha ${brecha > 0 ? "+" : ""}${porcentaje(brecha, 1)}`
                 : actualizado
                   ? `${formatearHora(actualizado)} hs`
                   : null),
@@ -142,7 +142,7 @@ export default function QuoteCard({
           status === "stale" && actualizado ? (
             <OfflineTag title={tituloOffline} savedAt={savedAt} />
           ) : status !== "stale" && variacion !== null && cierrePrevio ? (
-            <Variacion valor={variacion} texto={`${Math.abs(variacion).toFixed(2)}%`} title={tituloVariacion} />
+            <Variacion valor={variacion} texto={porcentaje(Math.abs(variacion))} title={tituloVariacion} />
           ) : null,
       }}
       meta={
@@ -156,7 +156,7 @@ export default function QuoteCard({
           {status !== "stale" && variacion !== null && cierrePrevio && (
             <Variacion
               valor={variacion}
-              texto={`${Math.abs(variacion).toFixed(2)}%`}
+              texto={porcentaje(Math.abs(variacion))}
               title={tituloVariacion}
             />
           )}

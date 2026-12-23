@@ -1,6 +1,6 @@
 // Los elementos de la fila inferior de las tarjetas. Estaban escritos a
 // mano en cada una, con umbrales y clases repetidos.
-import { formatearHaceTiempo, formatearMomento } from "../lib/format";
+import { formatearHaceTiempo, formatearMomento, porcentaje } from "../lib/format";
 
 interface VariacionProps {
   /** Signo del cambio: define color y flecha */
@@ -88,7 +88,7 @@ export function BrechaBadge({ valor, title }: BrechaProps) {
   return (
     <span className="brechaTag" title={title}>
       Brecha {valor > 0 ? "+" : ""}
-      {valor.toFixed(1)}%
+      {porcentaje(valor, 1)}
     </span>
   );
 }

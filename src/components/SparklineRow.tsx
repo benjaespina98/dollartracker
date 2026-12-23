@@ -21,7 +21,7 @@ export default function SparklineRow({ valores, expandida, expandible }: Props) 
 
   return (
     <div className="sparklineWrap">
-      {valores && <Sparkline valores={valores} height={26} />}
+      {valores && <Sparkline valores={valores} height={60} conArea />}
       {expandible && (
         <span className="sparklineChip">
           <span className="sparklineChip__label">Histórico</span>
