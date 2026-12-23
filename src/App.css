@@ -291,7 +291,7 @@
   }
 }
 
-@media (min-width: 1000px) {
+@media (min-width: 1180px) {
   .grid--4 {
     grid-template-columns: repeat(4, 1fr);
   }
@@ -2628,6 +2628,11 @@
 @container (max-width: 300px) {
   .quoteCard--tarjeta .quoteUpdated__label {
     display: none;
+  }
+
+  /* Botones más juntos: "Petróleo WTI" tiene que entrar entero */
+  .quoteCard--tarjeta .quoteHeaderActions > * {
+    width: 28px;
   }
 }
 
