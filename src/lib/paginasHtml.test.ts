@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { CRIPTO, GRANOS, MERCADOS, CURRENCY_SECTIONS } from "../config/cards";
-import { PAGINAS, SITIO, paginaPorRuta } from "../config/paginas";
+import { HOME, PAGINAS, SITIO, paginaPorRuta } from "../config/paginas";
 import indexHtml from "../../index.html?raw";
-import { generarSitemap, renderizarPagina, urlDePagina } from "./paginasHtml";
+import vercel from "../../vercel.json";
+import { generarSitemap, insertarPrecios, renderizarHome, renderizarPagina, urlDePagina } from "./paginasHtml";
 
 // El index.html real: si alguien cambia o saca una etiqueta de las que se
 // reemplazan por página, el build se rompería, y esta prueba avisa antes.
@@ -54,7 +55,7 @@ describe("renderizarPagina", () => {
   });
 
   it("no deja rastros del título de la home", () => {
-    expect(html).not.toContain("<title>DollarTracker — Cotizaciones del dólar, euro y real en Argentina</title>");
+    expect(html).not.toContain(HOME.titulo);
     expect(html).not.toContain('rel="canonical" href="https://dollartracker.vercel.app/"');
   });
 
@@ -78,6 +79,35 @@ describe("renderizarPagina", () => {
 
   it("falla con un mensaje claro si falta una etiqueta que reemplazar", () => {
     expect(() => renderizarPagina("<html></html>", blue)).toThrow(/<title>/);
+  });
+});
+
+describe("portada", () => {
+  it("index.html y la app comparten título y descripción", () => {
+    expect(indexHtml).toContain(`<title>${HOME.titulo}</title>`);
+    expect(indexHtml).toContain(`<meta name="description" content="${HOME.descripcion}" />`);
+    expect(HOME.titulo.length).toBeLessThanOrEqual(65);
+    expect(HOME.descripcion.length).toBeLessThanOrEqual(165);
+  });
+
+  it("lleva texto y enlaces para el buscador", () => {
+    const html = renderizarHome(indexHtml);
+    expect(html).toContain(`<h1>${HOME.h1}</h1>`);
+    for (const p of PAGINAS) expect(html).toContain(`href="/${p.slug}"`);
+  });
+});
+
+it("vercel.json envía todas las páginas a api/pagina", () => {
+  expect(vercel.rewrites[0].source).toBe(`/:slug(${PAGINAS.map((p) => p.slug).join("|")})`);
+});
+
+describe("insertarPrecios", () => {
+  it("escribe el precio como texto y como datos, sin poder cerrar el script", () => {
+    const base = renderizarPagina(indexHtml, PAGINAS[1]);
+    const html = insertarPrecios(base, ["Venta $ 1.705,00 $&"], { savedAt: 1, valores: { blue: "</script>" } });
+    expect(html).toContain("<p>Venta $ 1.705,00 $&amp;</p>");
+    const json = html.match(/id="datos-servidor">(.*?)<\/script>/)![1];
+    expect(JSON.parse(json)).toEqual({ savedAt: 1, valores: { blue: "</script>" } });
   });
 });
 

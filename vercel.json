@@ -1,5 +1,11 @@
 {
   "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/:slug(dolar-oficial|dolar-blue|dolar-mep|dolar-ccl|dolar-cripto|dolar-tarjeta|euro-hoy|real-hoy|bitcoin-hoy|riesgo-pais)",
+      "destination": "/api/pagina?slug=:slug"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

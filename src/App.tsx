@@ -12,7 +12,7 @@ import RiesgoPaisCard from "./components/RiesgoPaisCard";
 import FijadoSlot from "./components/FijadoSlot";
 import Seccion from "./components/Seccion";
 import Toaster from "./components/Toaster";
-import { PAGINAS, SITIO, paginaPorRuta } from "./config/paginas";
+import { HOME, PAGINAS, SITIO, paginaPorRuta } from "./config/paginas";
 import { CRIPTO, CURRENCY_SECTIONS, GRANOS, MERCADOS, type CurrencyCardConfig, type MarketCardConfig } from "./config/cards";
 import { useBinanceQuotes, useHistoricoBinance, type ActivoBinance } from "./hooks/useBinance";
 import { useCotizaciones } from "./hooks/useCotizaciones";
@@ -26,10 +26,6 @@ import { hayAlgunDatoDesactualizado } from "./lib/estadoDatos";
 import { dolares, entero, formatearHora, pesos, porcentaje } from "./lib/format";
 import { esClicDeNavegacionNormal } from "./lib/navegacion";
 import { prepararResumen } from "./lib/resumenImagen";
-
-const TITULO_HOME = "DollarTracker — Cotizaciones del dólar, euro y real en Argentina";
-const DESCRIPCION_HOME =
-  "Cotizaciones del dólar hoy en Argentina: oficial, blue, MEP, CCL, cripto y tarjeta, más euro, real, riesgo país y mercados. Con histórico y sin registrarte.";
 
 // Un solo lugar para ir de "clave de favorito" (casa, key de mercado/grano, o
 // el literal "riesgoPais") a su configuración estática, sin repetir el
@@ -110,10 +106,10 @@ export default function App() {
   // recargar (ver `irA`) nada más actualiza estos tags al ir de una página a
   // otra o de vuelta a la home: acá se corrigen siempre del lado del cliente.
   useEffect(() => {
-    document.title = pagina ? pagina.titulo : TITULO_HOME;
+    document.title = pagina ? pagina.titulo : HOME.titulo;
     document
       .querySelector('meta[name="description"]')
-      ?.setAttribute("content", pagina ? pagina.descripcion : DESCRIPCION_HOME);
+      ?.setAttribute("content", pagina ? pagina.descripcion : HOME.descripcion);
     document
       .querySelector('link[rel="canonical"]')
       ?.setAttribute("href", pagina ? `${SITIO}/${pagina.slug}` : `${SITIO}/`);
@@ -297,7 +293,9 @@ export default function App() {
                     </a>
                   </p>
                 ) : (
-                  <h1 className="title">DollarTracker</h1>
+                  <h1 className="title">
+                    DollarTracker<span className="visuallyHidden">: {HOME.h1.toLowerCase().replace("argentina", "Argentina")}</span>
+                  </h1>
                 )}
                 {ultimaActualizacion && (
                   <p className={`actualizado ${hayDatosDesactualizados ? "actualizado--alerta" : ""}`}>
@@ -440,6 +438,7 @@ export default function App() {
                 DollarTracker<sup>™</sup>
               </span>
             </div>
+            {!pagina && <p className="footerNote">{HOME.parrafos.join(" ")}</p>}
             <p className="footerNote">
               Datos de DolarAPI, ArgentinaDatos, Binance y Twelve Data. Valores de referencia; no
               constituyen asesoramiento financiero.

@@ -2,7 +2,7 @@
 
 The app deploys on [Vercel](https://vercel.com) from the `main` branch:
 <https://dollartracker.vercel.app>. `npm run build` outputs a static site
-(`dist/`) plus two Edge Functions (`api/market`, `api/history`); no server
+(`dist/`) plus three Edge Functions (`api/market`, `api/history`, `api/pagina`); no server
 process to manage.
 
 ## Environment variables

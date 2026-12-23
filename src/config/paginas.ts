@@ -22,6 +22,18 @@ export interface PaginaMoneda {
   parrafos: string[];
 }
 
+/** La portada: mismos textos en el HTML (index.html), en la app y para el buscador. */
+export const HOME = {
+  titulo: "Dólar hoy en Argentina: blue, oficial y MEP | DollarTracker",
+  descripcion:
+    "Dólar hoy en Argentina: blue, oficial, MEP, CCL, cripto y tarjeta, con brecha e histórico. También euro, real, riesgo país y Bitcoin. Sin registrarte.",
+  h1: "Dólar hoy en Argentina",
+  parrafos: [
+    "Mirá a cuánto está el dólar hoy en Argentina: oficial, blue, MEP (Bolsa), contado con liquidación, cripto y tarjeta, con precio de compra y venta, brecha con el oficial y evolución del último año.",
+    "También seguís el euro, el real, el riesgo país, Bitcoin y otras criptomonedas, oro, petróleo, granos e índices bursátiles. Es gratis y sin registrarte.",
+  ],
+};
+
 export const PAGINAS: PaginaMoneda[] = [
   {
     slug: "dolar-oficial",

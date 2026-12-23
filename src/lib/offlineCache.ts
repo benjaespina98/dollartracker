@@ -10,8 +10,7 @@ export interface CacheRecord<T> {
 }
 
 /** Devuelve el `savedAt` guardado, así el que llama puede mostrar "hace X min" sin volver a leer el cache. */
-export function saveToCache<T>(key: string, data: T): number {
-  const savedAt = Date.now();
+export function saveToCache<T>(key: string, data: T, savedAt = Date.now()): number {
   try {
     localStorage.setItem(PREFIX + key, JSON.stringify({ data, savedAt }));
   } catch {

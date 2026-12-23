@@ -4,6 +4,7 @@ import ReactDOM from 'react-dom/client'
 import App from './App'
 import ErrorBoundary from './components/ErrorBoundary'
 import './index.css'
+import { ID_DATOS, sembrarDatosServidor } from './lib/datosServidor'
 
 // Las fuentes se piden después del primer dibujado: como <link> en el HTML
 // bloqueaban la pantalla ~1,8 s en una conexión móvil lenta (Lighthouse). Con
@@ -37,6 +38,8 @@ registerSW({
     })
   },
 })
+
+sembrarDatosServidor(document.getElementById(ID_DATOS)?.textContent)
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

@@ -4,11 +4,12 @@ import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { PAGINAS } from './src/config/paginas'
-import { generarSitemap, renderizarPagina } from './src/lib/paginasHtml'
+import { generarSitemap, renderizarHome, renderizarPagina } from './src/lib/paginasHtml'
 
-// Al terminar el build, escribe dist/<slug>/index.html para cada página de
-// cotización (con su título, descripción y texto propios) y el sitemap.xml con
+// Al terminar el build, escribe dist/plantillas/<slug>.html para cada página de
+// cotización (con su título, descripción y texto propios), el texto de la portada y el sitemap.xml con
 // todas las direcciones. Es la misma app: solo cambia el HTML de arranque.
+// Las plantillas las sirve api/pagina, que les agrega los precios del momento.
 function paginasPorCotizacion(): Plugin {
   return {
     name: 'paginas-por-cotizacion',
@@ -16,10 +17,11 @@ function paginasPorCotizacion(): Plugin {
     closeBundle() {
       const dist = fileURLToPath(new URL('./dist/', import.meta.url))
       const base = readFileSync(dist + 'index.html', 'utf8')
+      mkdirSync(dist + 'plantillas', { recursive: true })
       for (const pagina of PAGINAS) {
-        mkdirSync(dist + pagina.slug, { recursive: true })
-        writeFileSync(dist + pagina.slug + '/index.html', renderizarPagina(base, pagina))
+        writeFileSync(dist + `plantillas/${pagina.slug}.html`, renderizarPagina(base, pagina))
       }
+      writeFileSync(dist + 'index.html', renderizarHome(base))
       writeFileSync(dist + 'sitemap.xml', generarSitemap())
     },
   }
@@ -62,6 +64,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        globIgnores: ['**/node_modules/**/*', 'plantillas/**'],
         runtimeCaching: [
           {
             urlPattern: ({ sameOrigin }) => !sameOrigin,

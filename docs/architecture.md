@@ -37,9 +37,15 @@ Vercel function logs.
 ## Per-quote pages and SEO
 
 `src/config/paginas.ts` defines one entry per quote (slug, title, meta
-description, intro text). At build time, `vite.config.ts` renders a static
-`dist/<slug>/index.html` for each one (same app, different `<title>`/
-`<meta>`/intro) and writes `dist/sitemap.xml`. Inside the app, navigating
+description, intro text). At build time, `vite.config.ts` renders a template,
+`dist/plantillas/<slug>.html`, for each one (same app, different `<title>`/
+`<meta>`/intro) and writes `dist/sitemap.xml`. `vercel.json` rewrites each
+`/<slug>` to `api/pagina.ts`, an Edge Function that adds the current price to
+the template, both as text for crawlers and as a JSON block the app uses as
+its initial cached value (`src/lib/datosServidor.ts`). Responses are cached at
+the CDN for 60 seconds. If a source fails, the page is served without the
+price; if the template fails, it redirects to the home page. The home page is
+static: it carries descriptive text, but no prices, in its HTML. Inside the app, navigating
 between these pages uses the History API (instant, no reload); a cold visit
 or an external link still gets the pre-rendered HTML.
 
