@@ -64,6 +64,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        globPatterns: ['**/*.{js,css,html,woff2}'],
         globIgnores: ['**/node_modules/**/*', 'plantillas/**'],
         runtimeCaching: [
           {
