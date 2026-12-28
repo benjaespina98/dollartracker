@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CardStatus } from "./CardShell";
 import AvisoFeriado from "./AvisoFeriado";
 import InflacionCard from "./InflacionCard";
+import Instalar from "./Instalar";
 import Pie from "./Pie";
 import UvaCard from "./UvaCard";
 
@@ -35,6 +36,7 @@ describe("InflacionCard", () => {
     expect(html).toContain("1,5%");
     expect(html).toContain("Noviembre de 2026");
     expect(html).toContain("Octubre: 2,2%");
+    expect(html).toContain("Últimos 2 meses. Octubre de 2026: 2,2%; Noviembre de 2026: 1,5%");
   });
 });
 
@@ -73,5 +75,14 @@ describe("Pie", () => {
     expect(html).toContain('href="https://argentinadatos.com"');
     expect(html).toContain('href="/privacidad.html"');
     expect(html).toContain("200ok.dev");
+  });
+});
+
+describe("Instalar", () => {
+  it("en escritorio explica los dos sistemas y no ofrece un botón que no funcionaría", () => {
+    const html = renderToStaticMarkup(<Instalar />);
+    expect(html).toContain("Agregar a inicio");
+    expect(html).toContain("Agregar a pantalla principal");
+    expect(html).not.toContain("<button");
   });
 });

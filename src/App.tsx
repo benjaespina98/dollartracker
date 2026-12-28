@@ -4,6 +4,7 @@ import AvisoFeriado from "./components/AvisoFeriado";
 import CompartirResumenButton from "./components/CompartirResumenButton";
 import ConverterBar from "./components/ConverterBar";
 import { CardInfoButton, CardInfoPanel } from "./components/ExpandedChrome";
+import Instalar from "./components/Instalar";
 import InflacionCard from "./components/InflacionCard";
 import Pie from "./components/Pie";
 import UvaCard from "./components/UvaCard";
@@ -364,10 +365,28 @@ export default function App() {
 
           {mostrarInfoApp && (
             <CardInfoPanel>
-              DollarTracker reúne cotizaciones del dólar y otras monedas (DolarAPI) y riesgo país, inflación, UVA y feriados (ArgentinaDatos).
-              Cada tarjeta detalla su fuente y su metodología en el botón (i). Los valores son de referencia; no constituyen asesoramiento financiero ni
-              recomendación de inversión. No hace falta una cuenta: tus favoritos se guardan en este dispositivo.{" "}
-              <a href="/privacidad.html">Privacidad</a>
+              <p>
+                Dólar, otras monedas e indicadores de Argentina en una sola pantalla, sin crear una cuenta. Abrí una
+                tarjeta para ver su histórico, y tocá su botón (i) para saber qué mide.
+              </p>
+              <p>Valores de referencia; no constituyen asesoramiento financiero ni recomendación de inversión.</p>
+              <dl className="infoFicha">
+                <div>
+                  <dt>Cotizaciones</dt>
+                  <dd>DolarAPI</dd>
+                </div>
+                <div>
+                  <dt>Indicadores e históricos</dt>
+                  <dd>ArgentinaDatos</dd>
+                </div>
+                <div>
+                  <dt>Tus fijados</dt>
+                  <dd>Solo en este dispositivo</dd>
+                </div>
+              </dl>
+              <a className="infoPanel__link" href="/privacidad.html">
+                Privacidad
+              </a>
             </CardInfoPanel>
           )}
         </header>
@@ -463,12 +482,10 @@ export default function App() {
           </Seccion>
         ))}
 
-        <Seccion title="Mercados">
-            {renderRiesgoPais()}
-            {MERCADOS.map(renderMercado)}
-        </Seccion>
+        {MERCADOS.length > 0 && <Seccion title="Mercados">{MERCADOS.map(renderMercado)}</Seccion>}
 
-        <Seccion title="Economía" columnas={2}>
+        <Seccion title="Economía" columnas={3}>
+          {renderRiesgoPais()}
           {renderInflacion()}
           {renderUva()}
         </Seccion>
@@ -476,6 +493,8 @@ export default function App() {
         {GRANOS.length > 0 && <Seccion title="Granos" columnas={2}>{GRANOS.map(renderMercado)}</Seccion>}
 
         {CRIPTO.length > 0 && <Seccion title="Cripto">{CRIPTO.map(renderMercado)}</Seccion>}
+
+        <Instalar />
         </main>
 
         <Pie slugActual={pagina?.slug ?? null} onNavegar={manejarNavegacion} />

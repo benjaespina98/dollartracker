@@ -65,8 +65,8 @@ describe("QuoteCard en celular", () => {
     expect(quote({ brecha: 12.3 })).toContain("Brecha +12,3%");
   });
 
-  it("sin histórico (euro, real) la compra va en la fila, porque no hay popup para verla", () => {
-    const html = quote({ casa: "eur_oficial", label: "Euro", nombre: "Euro oficial" });
+  it("sin histórico la compra va en la fila, porque no hay popup para verla", () => {
+    const html = quote({ casa: "eur_blue", label: "Euro", nombre: "Euro blue" });
     expect(html).toContain("Compra");
     expect(html).toContain("1.505,00");
     expect(html).not.toContain("<button"); // no se abre: no es un botón

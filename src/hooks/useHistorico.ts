@@ -18,23 +18,22 @@ export interface SeriePunto {
 // guardamos en localStorage nada más que ese pedazo. En las visitas siguientes
 // no se vuelve a pedir hasta el día siguiente.
 const DOLARES_URL = "https://api.argentinadatos.com/v1/cotizaciones/dolares";
+const MONEDAS_URL = "https://api.argentinadatos.com/v1/cotizaciones";
 const RIESGO_PAIS_URL = "https://api.argentinadatos.com/v1/finanzas/indices/riesgo-pais";
 const DIAS_A_GUARDAR = 400;
 
-// Solo estas casas tienen serie histórica. Euro y real devuelven 404, así que
-// sus tarjetas no muestran gráfico.
-const CASAS_CON_HISTORICO = new Set([
-  "oficial",
-  "blue",
-  "bolsa",
-  "contadoconliqui",
-  "cripto",
-  "tarjeta",
-  "mayorista",
+// Dónde está la serie de cada casa. Euro y real usan otra ruta que el dólar y
+// se nombran distinto que en DolarAPI (eur_oficial).
+const URL_HISTORICO = new Map([
+  ...["oficial", "blue", "bolsa", "contadoconliqui", "cripto", "tarjeta", "mayorista"].map(
+    (casa) => [casa, `${DOLARES_URL}/${casa}`] as const
+  ),
+  ["eur_oficial", `${MONEDAS_URL}/eur`],
+  ["brl_oficial", `${MONEDAS_URL}/brl`],
 ]);
 
 export function tieneHistorico(casa: string): boolean {
-  return CASAS_CON_HISTORICO.has(casa);
+  return URL_HISTORICO.has(casa);
 }
 
 interface CacheEntry {
@@ -117,7 +116,7 @@ const mapearRiesgoPais = (crudo: { fecha: string; valor: number }[]): SeriePunto
 export function useHistoricoDolar(casa: string): SeriePunto[] | null {
   return useSerie(
     tieneHistorico(casa) ? `hist:${casa}` : null,
-    `${DOLARES_URL}/${casa}`,
+    URL_HISTORICO.get(casa) ?? "",
     mapearDolar as (crudo: never[]) => SeriePunto[]
   );
 }

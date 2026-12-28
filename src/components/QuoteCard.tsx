@@ -52,9 +52,9 @@ export default function QuoteCard({
   const conHistorico = tieneHistorico(casa);
 
   // La variación se mide siempre contra el último cierre previo a hoy, igual
-  // que la que Twelve Data calcula para los mercados. Euro y real no tienen
-  // serie en ArgentinaDatos: ahí no se muestra badge, en vez del "0,00%" que
-  // salía antes por comparar contra el valor de hace cinco minutos.
+  // que la que Twelve Data calcula para los mercados. Sin serie no se
+  // muestra badge, en vez del "0,00%" que salía antes por comparar contra el
+  // valor de hace cinco minutos.
   const cierrePrevio = useMemo(() => cierreAnterior(historico), [historico]);
 
   const variacion =
@@ -110,12 +110,12 @@ export default function QuoteCard({
               el máximo del período elegido.
             </p>
           ) : (
-            <p className="infoAclaracion">DolarAPI no publica una serie histórica diaria para esta cotización.</p>
+            <p className="infoAclaracion">No hay una serie histórica diaria publicada para esta cotización.</p>
           )}
           {/* "Par" en notación estándar (precio de 1 unidad de la divisa en pesos): evita
               que la fila "Moneda" se lea como si compra/venta estuvieran en esa divisa,
               cuando en realidad siempre están expresadas en pesos argentinos. */}
-          <InfoFicha fuente="DolarAPI" referencia={`${data?.moneda ?? "USD"}/ARS`} moneda="ARS" />
+          <InfoFicha fuente="DolarAPI" referencia={`${data?.moneda ?? "USD"}/ARS`} />
         </>
       }
       fila={{
@@ -126,7 +126,7 @@ export default function QuoteCard({
           ) : (
             <ValorAnimado className="quoteRow__precio" valor={data.venta} texto={pesos.format(data.venta)} />
           )),
-        // Sin popup (euro y real) la compra no tendría dónde verse: va acá.
+        // Sin popup la compra no tendría dónde verse: va acá.
         detalle:
           data &&
           (convertido !== null

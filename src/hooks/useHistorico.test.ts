@@ -14,15 +14,14 @@ function serieDeDias(cantidad: number): SeriePunto[] {
 }
 
 describe("tieneHistorico", () => {
-  it("marca las seis casas de dólar que sí tienen serie", () => {
-    for (const casa of ["oficial", "blue", "bolsa", "contadoconliqui", "cripto", "tarjeta"]) {
+  it("marca las casas de dólar, el euro y el real, que tienen serie", () => {
+    for (const casa of ["oficial", "blue", "bolsa", "contadoconliqui", "cripto", "tarjeta", "mayorista", "eur_oficial", "brl_oficial"]) {
       expect(tieneHistorico(casa)).toBe(true);
     }
   });
 
-  it("excluye euro y real, que devuelven 404 en ArgentinaDatos", () => {
-    expect(tieneHistorico("eur_oficial")).toBe(false);
-    expect(tieneHistorico("brl_oficial")).toBe(false);
+  it("excluye una casa sin serie publicada", () => {
+    expect(tieneHistorico("eur_blue")).toBe(false);
   });
 });
 

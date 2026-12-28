@@ -37,17 +37,10 @@ every route:
 `public/og-image.png` (1200x630) is what shows up when the link is shared on
 LinkedIn, WhatsApp, X or Slack. It is a composed graphic, not a screenshot of
 the live app, since the app's data changes constantly and these platforms
-cache the preview image for days. If the title, description or card design
-changes, regenerate it with:
+cache the preview image for days. It carries no prices for the same reason.
 
-```bash
-npm run og-image
-```
-
-`scripts/generate-og-image.mjs` builds an SVG by hand and converts it to PNG
-with `sharp`. The text has to match the `<title>` / meta description /
-`og:title` / `og:description` in `index.html` (kept separate on purpose, to
-avoid coupling the script to HTML parsing).
+It is rendered with the same Remotion project as the launch campaign, which is
+not part of this repository; only the resulting PNG is versioned here.
 
 ## SEO
 

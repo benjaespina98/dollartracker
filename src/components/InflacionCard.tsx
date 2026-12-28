@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { SeriePunto } from "../hooks/useHistorico";
 import { mesDelDato } from "../lib/economia";
 import { porcentaje } from "../lib/format";
+import BarrasMensuales from "./BarrasMensuales";
 import CardShell, { type CardStatus } from "./CardShell";
 import { OfflineTag } from "./CardMeta";
 import { InfoFicha } from "./InfoFicha";
@@ -71,6 +72,7 @@ export default function InflacionCard({ icon, accent, data, status, savedAt, fav
           </div>
         </div>
       )}
+      {data && <BarrasMensuales serie={data} />}
     </CardShell>
   );
 }
