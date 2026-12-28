@@ -10,7 +10,7 @@ sola pantalla, con histórico y sin registrarse.
 ![Desplegado en Vercel](https://img.shields.io/badge/deploy-vercel-black?logo=vercel)
 ![React 19](https://img.shields.io/badge/react-19-61DAFB?logo=react&logoColor=black)
 
-App en producción: <https://dollartracker.vercel.app>
+App en producción: <https://dollartracker.com.ar>
 
 ![Dashboard con cotizaciones de dólar, euro y real](docs/screenshots/dashboard.jpg)
 ![Gráfico histórico de una cotización](docs/screenshots/historico.jpg)

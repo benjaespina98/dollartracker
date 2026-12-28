@@ -10,7 +10,7 @@ and no sign-up.
 ![Deployed on Vercel](https://img.shields.io/badge/deploy-vercel-black?logo=vercel)
 ![React 19](https://img.shields.io/badge/react-19-61DAFB?logo=react&logoColor=black)
 
-Live app: <https://dollartracker.vercel.app>
+Live app: <https://dollartracker.com.ar>
 
 ![Dashboard showing dollar, euro and real quotes](docs/screenshots/dashboard.jpg)
 ![Historical chart for a quote](docs/screenshots/historico.jpg)

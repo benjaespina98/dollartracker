@@ -5,7 +5,7 @@ import { BINANCE_ACTIVO } from "./fuentes";
 // mostrar el sitio cuando alguien busca "dólar blue hoy". Archivo de datos puro
 // (sin imports): lo leen la app, el build (vite.config.ts) y los tests.
 
-export const SITIO = "https://dollartracker.vercel.app";
+export const SITIO = "https://dollartracker.com.ar";
 
 export interface PaginaMoneda {
   /** Ruta sin barras: "dolar-blue" → /dolar-blue */

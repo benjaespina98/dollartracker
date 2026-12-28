@@ -122,10 +122,10 @@ describe("/api/market", () => {
 
   it("refleja el origen de producción en Access-Control-Allow-Origin", async () => {
     const conOrigen = new Request("https://x.test/api/market", {
-      headers: { Origin: "https://dollartracker.vercel.app" },
+      headers: { Origin: "https://dollartracker.com.ar" },
     });
     responderCon(200, { USO: { symbol: "USO", currency: "USD", close: "78.32" } });
     const res = await handler(conOrigen);
-    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://dollartracker.vercel.app");
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://dollartracker.com.ar");
   });
 });

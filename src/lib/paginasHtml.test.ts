@@ -56,7 +56,7 @@ describe("renderizarPagina", () => {
 
   it("no deja rastros del título de la home", () => {
     expect(html).not.toContain(HOME.titulo);
-    expect(html).not.toContain('rel="canonical" href="https://dollartracker.vercel.app/"');
+    expect(html).not.toContain('rel="canonical" href="https://dollartracker.com.ar/"');
   });
 
   it("incluye el texto y los enlaces para quien no ejecuta JavaScript", () => {

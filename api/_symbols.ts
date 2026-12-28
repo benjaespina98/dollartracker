@@ -25,7 +25,7 @@ export const SYMBOL_LIST = Object.values(SYMBOLS).join(",");
 // solo si está en esta lista mantiene la app intacta (local, preview y
 // producción) y bloquea el resto.
 const ALLOWED_ORIGINS = new Set([
-  "https://dollartracker.vercel.app",
+  "https://dollartracker.com.ar",
   "http://localhost:5173",
   "http://127.0.0.1:5173",
 ]);

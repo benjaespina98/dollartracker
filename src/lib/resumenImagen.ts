@@ -204,7 +204,7 @@ export function dibujarResumen(datos: ResumenDatos): HTMLCanvasElement {
   ctx.fillText("Datos de DolarAPI y ArgentinaDatos · valores de referencia", ANCHO / 2, ALTO - 76);
   ctx.fillStyle = COLOR.link;
   ctx.font = "700 26px Inter, sans-serif";
-  ctx.fillText("dollartracker.vercel.app", ANCHO / 2, ALTO - 40);
+  ctx.fillText("dollartracker.com.ar", ANCHO / 2, ALTO - 40);
 
   return canvas;
 }
