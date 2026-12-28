@@ -7,15 +7,14 @@
 // Repetir cuando cambien TITULO, DESCRIPCION o el diseño de la tarjeta:
 //   node scripts/generate-og-image.mjs
 //
-// TITULO y DESCRIPCION tienen que coincidir con los mismos valores en
-// index.html (<title>, meta description, og:title, twitter:title, etc.):
-// no se leen de ahí para no acoplar este script al parseo de HTML.
+// TITULO y DESCRIPCION resumen lo que dicen los metadatos de index.html:
+// solo funciones activas. No se leen de ahí para no acoplar este script al parseo de HTML.
 import { writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
-const TITULO = "DollarTracker | Dólar, riesgo país y mercados";
-const DESCRIPCION = "PWA con cotizaciones del dólar, riesgo país y mercados, con historial y modo sin conexión.";
+const TITULO = "DollarTracker | Dólar hoy en Argentina";
+const DESCRIPCION = "Blue, oficial, MEP, CCL, cripto y tarjeta, con brecha e histórico. También euro, real y riesgo país.";
 
 const ANCHO = 1200;
 const ALTO = 630;
@@ -50,7 +49,7 @@ const CHIPS = [
   { label: "Oficial", color: "#4ade80" },
   { label: "Blue", color: "#78beff" },
   { label: "Riesgo país", color: "#f87171" },
-  { label: "Cripto", color: "#facc15" },
+  { label: "MEP", color: "#c084fc" },
 ];
 
 const chipAncho = (ANCHO - MARGEN * 2 - (CHIPS.length - 1) * 24) / CHIPS.length;

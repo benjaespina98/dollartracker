@@ -16,11 +16,11 @@
   <rect x="0" y="0" width="1200" height="8" fill="url(#accent)"/>
 
   <text x="60" y="218" font-family="Segoe UI, Arial, sans-serif" font-size="72" font-weight="700" fill="#f5f5f5" letter-spacing="-2">DollarTracker</text>
-  <text x="60" y="268" font-family="Segoe UI, Arial, sans-serif" font-size="36" font-weight="600" fill="#78beff">Dólar, riesgo país y mercados</text>
+  <text x="60" y="268" font-family="Segoe UI, Arial, sans-serif" font-size="36" font-weight="600" fill="#78beff">Dólar hoy en Argentina</text>
 
   <g font-family="Segoe UI, Arial, sans-serif">
-    <text x="60" y="328" font-size="27" fill="#a8a8a8">PWA con cotizaciones del dólar, riesgo país y mercados,</text>
-  <text x="60" y="364" font-size="27" fill="#a8a8a8">con historial y modo sin conexión.</text>
+    <text x="60" y="328" font-size="27" fill="#a8a8a8">Blue, oficial, MEP, CCL, cripto y tarjeta, con brecha e</text>
+  <text x="60" y="364" font-size="27" fill="#a8a8a8">histórico. También euro, real y riesgo país.</text>
   </g>
 
   <g font-family="Segoe UI, Arial, sans-serif">
@@ -41,8 +41,8 @@
     </g>
     <g transform="translate(888,440)">
       <rect width="252" height="84" rx="14" fill="#ffffff" opacity="0.05" stroke="#ffffff" stroke-opacity="0.12"/>
-      <circle cx="32" cy="42" r="7" fill="#facc15"/>
-      <text x="52" y="50" font-size="25" font-weight="600" fill="#e0e0e0">Cripto</text>
+      <circle cx="32" cy="42" r="7" fill="#c084fc"/>
+      <text x="52" y="50" font-size="25" font-weight="600" fill="#e0e0e0">MEP</text>
     </g>
   </g>
 
