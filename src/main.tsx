@@ -1,4 +1,5 @@
 import { Analytics } from '@vercel/analytics/react'
+import { limpiarUrl } from './lib/analytics'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
@@ -40,6 +41,6 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         Vercel de quien es dueño del proyecto, nunca en la app. No hace nada
         fuera de un deploy en Vercel (en `npm run dev` no manda datos).
         VITE_DISABLE_ANALYTICS=true la apaga en el build. */}
-    {import.meta.env.VITE_DISABLE_ANALYTICS !== 'true' && <Analytics />}
+    {import.meta.env.VITE_DISABLE_ANALYTICS !== 'true' && <Analytics beforeSend={limpiarUrl} />}
   </React.StrictMode>,
 )
