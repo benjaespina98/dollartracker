@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { SITIO } from "../config/paginas";
 import { canvasABlob, dibujarResumen, type ResumenDatos } from "../lib/resumenImagen";
 import { mostrarToast } from "../lib/toast";
 import { IconShare } from "./icons";
 
-const URL_APP = "https://dollartracker.vercel.app/";
+const URL_APP = `${SITIO}/`;
 const NOMBRE_ARCHIVO = "dollartracker-resumen.png";
 
 interface Props {

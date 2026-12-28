@@ -19,7 +19,8 @@ Live app: <https://dollartracker.vercel.app>
 
 - Dollar rates: oficial, blue, MEP, CCL, cripto and tarjeta.
 - Euro and Brazilian real quotes.
-- Country risk.
+- Wholesale (mayorista) dollar, country risk, monthly inflation and UVA.
+- A notice on Argentine holidays, when quotes do not move.
 - Oil, stock indices and grains (ETF proxies) are built in but switched off:
   Twelve Data's free plan does not allow public display. See
   `src/config/fuentes.ts`.

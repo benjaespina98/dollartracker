@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import "./App.css";
+import AvisoFeriado from "./components/AvisoFeriado";
 import CompartirResumenButton from "./components/CompartirResumenButton";
 import ConverterBar from "./components/ConverterBar";
 import { CardInfoButton, CardInfoPanel } from "./components/ExpandedChrome";
-import { BrandMark, IconPulse, IconSwap } from "./components/icons";
+import InflacionCard from "./components/InflacionCard";
+import Pie from "./components/Pie";
+import UvaCard from "./components/UvaCard";
+import { BrandMark, IconGlyph, IconPulse, IconSwap, IconTrend } from "./components/icons";
 import MarketCard from "./components/MarketCard";
 import NetworkBanner from "./components/NetworkBanner";
 import PaginaIntro, { type ValorDePagina } from "./components/PaginaIntro";
@@ -12,11 +16,13 @@ import RiesgoPaisCard from "./components/RiesgoPaisCard";
 import FijadoSlot from "./components/FijadoSlot";
 import Seccion from "./components/Seccion";
 import Toaster from "./components/Toaster";
-import { HOME, PAGINAS, SITIO, paginaPorRuta } from "./config/paginas";
+import { HOME, SITIO, paginaPorRuta } from "./config/paginas";
 import { CRIPTO, CURRENCY_SECTIONS, GRANOS, MERCADOS, type CurrencyCardConfig, type MarketCardConfig } from "./config/cards";
 import { useBinanceQuotes, useHistoricoBinance, type ActivoBinance } from "./hooks/useBinance";
 import { useCotizaciones } from "./hooks/useCotizaciones";
 import { useDismiss } from "./hooks/useDismiss";
+import { useEconomia } from "./hooks/useEconomia";
+import { useFeriado } from "./hooks/useFeriado";
 import { useFavoritos } from "./hooks/useFavoritos";
 import { useHistoricoMercados } from "./hooks/useHistorico";
 import { useEsMovil } from "./hooks/useEsMovil";
@@ -44,6 +50,8 @@ const ACTIVOS_BINANCE: ActivoBinance[] = [...MERCADOS, ...GRANOS, ...CRIPTO]
 export default function App() {
   const { state } = useCotizaciones();
   const { riesgoPais, markets } = useMarketData();
+  const { inflacion, uva } = useEconomia();
+  const feriado = useFeriado();
   const historicoMercados = useHistoricoMercados();
   const binance = useBinanceQuotes(ACTIVOS_BINANCE);
   const historicoBinance = useHistoricoBinance(ACTIVOS_BINANCE);
@@ -226,12 +234,44 @@ export default function App() {
     );
   }
 
+  function renderInflacion() {
+    return (
+      <InflacionCard
+        key="inflacion"
+        icon={<IconGlyph glyph="%" />}
+        accent="#fbbf24"
+        data={inflacion.data}
+        status={inflacion.status}
+        savedAt={inflacion.savedAt}
+        favorito={esFavorito("inflacion")}
+        onToggleFavorito={() => toggleFavorito("inflacion")}
+      />
+    );
+  }
+
+  function renderUva() {
+    return (
+      <UvaCard
+        key="uva"
+        icon={<IconTrend />}
+        accent="#a3e635"
+        data={uva.data}
+        status={uva.status}
+        savedAt={uva.savedAt}
+        favorito={esFavorito("uva")}
+        onToggleFavorito={() => toggleFavorito("uva")}
+      />
+    );
+  }
+
   // Dispatcher para la sección de Favoritos: cualquier tarjeta de la app se
   // puede favoritear, así que hace falta poder renderizar "la tarjeta que sea"
   // a partir de su sola clave, reusando exactamente el mismo render que usa
   // su sección de origen (misma data, mismo comportamiento).
   function renderPorClave(key: string) {
     if (key === "riesgoPais") return renderRiesgoPais();
+    if (key === "inflacion") return renderInflacion();
+    if (key === "uva") return renderUva();
     const moneda = MONEDA_POR_KEY.get(key);
     if (moneda) return renderMoneda(moneda);
     const mercado = MERCADO_POR_KEY.get(key);
@@ -273,6 +313,8 @@ export default function App() {
 
   function nombreDeClave(key: string): string {
     if (key === "riesgoPais") return "Riesgo País";
+    if (key === "inflacion") return "Inflación mensual";
+    if (key === "uva") return "UVA";
     return MONEDA_POR_KEY.get(key)?.nombre ?? MERCADO_POR_KEY.get(key)?.label ?? key;
   }
 
@@ -322,7 +364,7 @@ export default function App() {
 
           {mostrarInfoApp && (
             <CardInfoPanel>
-              DollarTracker reúne cotizaciones del dólar y otras monedas (DolarAPI) y riesgo país (ArgentinaDatos).
+              DollarTracker reúne cotizaciones del dólar y otras monedas (DolarAPI) y riesgo país, inflación, UVA y feriados (ArgentinaDatos).
               Cada tarjeta detalla su fuente y su metodología en el botón (i). Los valores son de referencia; no constituyen asesoramiento financiero ni
               recomendación de inversión. No hace falta una cuenta: tus favoritos se guardan en este dispositivo.{" "}
               <a href="/privacidad.html">Privacidad</a>
@@ -331,6 +373,8 @@ export default function App() {
         </header>
 
         <main>
+        <AvisoFeriado nombre={feriado} />
+
         {pagina && (
           <PaginaIntro
             pagina={pagina}
@@ -424,55 +468,17 @@ export default function App() {
             {MERCADOS.map(renderMercado)}
         </Seccion>
 
+        <Seccion title="Economía" columnas={2}>
+          {renderInflacion()}
+          {renderUva()}
+        </Seccion>
+
         {GRANOS.length > 0 && <Seccion title="Granos" columnas={2}>{GRANOS.map(renderMercado)}</Seccion>}
 
         {CRIPTO.length > 0 && <Seccion title="Cripto">{CRIPTO.map(renderMercado)}</Seccion>}
         </main>
 
-        <footer className="footer">
-          <div className="footerInfo">
-            <div className="footerBrand">
-              <BrandMark size={22} className="footerBrand__mark" />
-              <span className="footerBrand__name">
-                DollarTracker<sup>™</sup>
-              </span>
-            </div>
-            {!pagina && <p className="footerNote">{HOME.parrafos.join(" ")}</p>}
-            <p className="footerNote">
-              Datos de <a href="https://dolarapi.com" target="_blank" rel="noopener">DolarAPI</a> y{" "}
-              <a href="https://argentinadatos.com" target="_blank" rel="noopener">ArgentinaDatos</a>. Valores de referencia; no
-              constituyen asesoramiento financiero. <a href="/privacidad.html">Privacidad</a>
-            </p>
-            <nav className="footerNav" aria-label="Cotizaciones">
-              {pagina && (
-                <a href="/" onClick={manejarNavegacion("/")}>
-                  Inicio
-                </a>
-              )}
-              {PAGINAS.map((p) => (
-                <a
-                  key={p.slug}
-                  href={`/${p.slug}`}
-                  aria-current={p.slug === pagina?.slug ? "page" : undefined}
-                  onClick={manejarNavegacion(`/${p.slug}`)}
-                >
-                  {p.nombre}
-                </a>
-              ))}
-            </nav>
-          </div>
-          <a
-            className="madeBy"
-            href="https://www.instagram.com/200ok.dev/"
-            target="_blank"
-            rel="noopener"
-            aria-label="200ok.dev en Instagram"
-          >
-            <span className="madeBy__text">made by</span>
-            <img className="madeBy__logo madeBy__logo--dark" src="/200ok-logo.svg" alt="200ok.dev" width="149" height="26" loading="lazy" />
-            <img className="madeBy__logo madeBy__logo--light" src="/200ok-logo-light.svg" alt="200ok.dev" width="149" height="26" loading="lazy" />
-          </a>
-        </footer>
+        <Pie slugActual={pagina?.slug ?? null} onNavegar={manejarNavegacion} />
       </div>
     </>
   );

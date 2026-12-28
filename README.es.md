@@ -19,7 +19,8 @@ App en producción: <https://dollartracker.vercel.app>
 
 - Cotizaciones del dólar: oficial, blue, MEP, CCL, cripto y tarjeta.
 - Cotizaciones del euro y el real brasileño.
-- Riesgo país.
+- Dólar mayorista, riesgo país, inflación mensual y UVA.
+- Aviso en los feriados, cuando las cotizaciones no se mueven.
 - Petróleo, índices bursátiles y granos (vía ETFs) están programados pero
   apagados: el plan gratuito de Twelve Data no permite mostrarlos en público.
   Ver `src/config/fuentes.ts`.

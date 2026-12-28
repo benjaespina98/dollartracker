@@ -30,6 +30,7 @@ const CASAS_CON_HISTORICO = new Set([
   "contadoconliqui",
   "cripto",
   "tarjeta",
+  "mayorista",
 ]);
 
 export function tieneHistorico(casa: string): boolean {

@@ -99,6 +99,15 @@ export const CURRENCY_SECTIONS: CurrencySection[] = [
         descripcion:
           "Tipo de cambio aplicable a consumos en moneda extranjera con tarjeta de crédito o débito: dólar oficial más impuestos y percepciones vigentes.",
       },
+      {
+        key: "mayorista",
+        label: "Mayorista",
+        nombre: "Dólar mayorista",
+        accent: "#94a3b8",
+        icon: <IconGlyph glyph="$" />,
+        descripcion:
+          "Tipo de cambio del mercado mayorista, donde operan bancos, exportadores e importadores. Es la referencia para el resto de las cotizaciones oficiales y no está disponible para la compra minorista.",
+      },
     ],
   },
   {

@@ -128,8 +128,8 @@ export function dibujarResumen(datos: ResumenDatos): HTMLCanvasElement {
   ctx.fillText(fechaCapitalizada, marginX + 96, 138);
 
   // Filas de dólar
-  const filaAlto = 128;
-  const filaGap = 18;
+  const filaAlto = 112;
+  const filaGap = 14;
   let y = 196;
 
   for (const fila of datos.dolares) {
@@ -156,14 +156,14 @@ export function dibujarResumen(datos: ResumenDatos): HTMLCanvasElement {
     ctx.textAlign = "left";
     ctx.fillStyle = COLOR.textFaint;
     ctx.font = "700 22px Inter, sans-serif";
-    ctx.fillText("COMPRA", colCompraX, y + 42);
-    ctx.fillText("VENTA", colVentaX, y + 42);
+    ctx.fillText("COMPRA", colCompraX, y + 36);
+    ctx.fillText("VENTA", colVentaX, y + 36);
 
     ctx.fillStyle = COLOR.textStrong;
     ctx.font = "700 36px 'JetBrains Mono', monospace";
-    ctx.fillText(pesos.format(fila.compra), colCompraX, y + 84);
+    ctx.fillText(pesos.format(fila.compra), colCompraX, y + 76);
     ctx.fillStyle = fila.accent;
-    ctx.fillText(pesos.format(fila.venta), colVentaX, y + 84);
+    ctx.fillText(pesos.format(fila.venta), colVentaX, y + 76);
 
     y += filaAlto + filaGap;
   }

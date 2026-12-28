@@ -291,6 +291,19 @@
   }
 }
 
+/* Con siete casas la última quedaba sola: ocupa la fila entera. */
+@media (min-width: 560px) and (max-width: 899px) {
+  .grid--3 > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 900px) {
+  .grid--3 > :last-child:nth-child(3n + 1) {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (min-width: 1180px) {
   .grid--4 {
     grid-template-columns: repeat(4, 1fr);
@@ -1463,41 +1476,77 @@
 
 /* ── Pie ──────────────────────────────────────────────────────────────── */
 
-/* Pie en tres bloques: marca y texto legal, enlaces a las cotizaciones y, al
-   final y separado, el crédito. Antes era un montón de líneas centradas. */
+/* Pie: marca y fuentes, enlaces a las cotizaciones y, al final, la
+   aclaración legal con el crédito. En celular todo va en una columna. */
 .footer {
   margin-top: 56px;
-  padding-top: 24px;
+  padding-top: 28px;
   border-top: 1px solid var(--card-border);
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 20px;
-  text-align: center;
+}
+
+.footer__cuerpo {
+  display: grid;
+  gap: 24px;
 }
 
 .footerInfo {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 10px;
   min-width: 0;
 }
 
-/* En pantallas anchas el texto legal queda a la izquierda y el crédito a la
-   derecha, en una sola fila, en vez de un bloque angosto con el crédito suelto. */
+.footer__titulo {
+  margin: 0 0 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-faint);
+}
+
+.footerFuentes ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footerFuentes li {
+  display: flex;
+  flex-direction: column;
+}
+
+.footerFuentes a {
+  align-self: flex-start;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.footer__base {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
 @media (min-width: 700px) {
-  .footer {
+  .footer__cuerpo {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 48px;
+  }
+
+  .footer__base {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
     gap: 32px;
-    text-align: left;
-  }
-
-  .footerInfo {
-    flex: 1;
-    align-items: flex-start;
   }
 }
 
@@ -1843,7 +1892,6 @@
 .footerNav {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 0 16px;
   padding: 12px 0;
   border-top: 1px solid var(--card-border);
@@ -1866,11 +1914,6 @@
   color: var(--text-strong);
 }
 
-@media (min-width: 700px) {
-  .footerNav {
-    justify-content: flex-start;
-  }
-}
 
 /* Acciones de la fila de título de una sección (Convertir, Compartir) */
 .sectionActions {
@@ -2258,33 +2301,21 @@
   }
 }
 
-/* Dólar mayorista: referencia de mercado, en una línea discreta sobre las tarjetas */
-/* Dato de referencia suelto (no tiene tarjeta propia): una píldora chica y
-   discreta, con la misma superficie que el resto de los chips de la app, en
-   vez de una línea de texto flotando sin contención visual. */
-.mayorista {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 12px;
-  padding: 5px 10px;
-  border-radius: 999px;
+/* Aviso de feriado: discreto, con la misma superficie que los chips de la app */
+.avisoFeriado {
+  margin: 14px 0 18px;
+  padding: 10px 14px;
+  border-radius: 12px;
   background: var(--btn-bg);
   border: 1px solid var(--card-border);
-  cursor: default;
-}
-
-.mayorista__label {
-  font-size: 0.72rem;
-  color: var(--text-faint);
-}
-
-.mayorista__valor {
-  font-family: var(--font-mono);
+  color: var(--text-muted);
   font-size: 0.78rem;
-  font-weight: 700;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.avisoFeriado strong {
   color: var(--text-strong);
-  font-variant-numeric: tabular-nums;
 }
 
 /* ── Utilidades ───────────────────────────────────────────────────────── */

@@ -11,9 +11,14 @@ const ENDPOINTS: Record<string, string> = {
   contadoconliqui: "https://dolarapi.com/v1/dolares/contadoconliqui",
   cripto: "https://dolarapi.com/v1/dolares/cripto",
   tarjeta: "https://dolarapi.com/v1/dolares/tarjeta",
+  mayorista: "https://dolarapi.com/v1/dolares/mayorista",
   eur_oficial: "https://dolarapi.com/v1/cotizaciones/eur",
   brl_oficial: "https://dolarapi.com/v1/cotizaciones/brl",
 };
+
+// Una versión anterior de la app guardó bajo "mayorista" un número suelto (venía
+// de otra fuente): con su clave propia no se lee ese resto como cotización.
+const claveDeCache = (casa: string) => (casa === "mayorista" ? "dolar-mayorista" : casa);
 
 export type CotizacionStatus = ResourceStatus;
 export type CotizacionesState = Record<string, ResourceEntry<Cotizacion>>;
@@ -21,7 +26,7 @@ export type CotizacionesState = Record<string, ResourceEntry<Cotizacion>>;
 function estadoInicial(): CotizacionesState {
   return Object.fromEntries(
     Object.keys(ENDPOINTS).map((key) => {
-      const cached = loadFromCache<Cotizacion>(key);
+      const cached = loadFromCache<Cotizacion>(claveDeCache(key));
       return [key, { data: cached?.data ?? null, status: "loading" as const, savedAt: cached?.savedAt ?? null }];
     })
   );
@@ -34,7 +39,7 @@ async function pedirCotizacion(url: string, signal: AbortSignal): Promise<Cotiza
 export function useCotizaciones() {
   const [state, setState] = useState<CotizacionesState>(estadoInicial);
   // Un solo AbortController para la tanda completa: si se dispara un refresh
-  // nuevo con la tanda anterior todavía en vuelo, cancela los ocho pedidos de
+  // nuevo con la tanda anterior todavía en vuelo, cancela todos los pedidos de
   // una y evita que una respuesta vieja pise un dato más fresco.
   const controladorRef = useRef<AbortController | null>(null);
 
@@ -52,7 +57,7 @@ export function useCotizaciones() {
     await Promise.all(
       Object.entries(ENDPOINTS).map(async ([key, url]) => {
         const entry = await fetchResource<Cotizacion>(
-          key,
+          claveDeCache(key),
           (signal) => pedirCotizacion(url, signal),
           controlador.signal
         );

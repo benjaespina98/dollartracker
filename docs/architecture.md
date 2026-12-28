@@ -12,9 +12,11 @@ shows data (marked as such) when offline or when a source fails.
 
 | Data | Source | Notes |
 | --- | --- | --- |
-| Dollar (oficial, blue, MEP, CCL, cripto, tarjeta) | [DolarAPI](https://dolarapi.com) | No key required |
+| Dollar (oficial, blue, MEP, CCL, cripto, tarjeta, mayorista) | [DolarAPI](https://dolarapi.com) | No key required |
 | Euro, Brazilian real | DolarAPI | No key required |
 | Country risk | [ArgentinaDatos](https://argentinadatos.com) | No key required |
+| Monthly inflation, UVA | ArgentinaDatos | No key required. The UVA series includes future dates; the app shows today's value (Argentina time) |
+| Holidays | ArgentinaDatos | Bank holidays; national holidays while the year's bank list is not published |
 | Oil, S&P 500, Dow Jones, Nasdaq, Ibovespa, Merval, soybean, corn | [Twelve Data](https://twelvedata.com) (ETF proxies) | Proxied through `api/market.ts` and `api/history.ts`, server-side key |
 | Gold, BTC, ETH, SOL, XRP | [Binance](https://www.binance.com) public API | No key required, called directly from the client |
 
