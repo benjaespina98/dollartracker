@@ -320,8 +320,9 @@ const todosLosGranos: MarketCardConfig[] = [
 
 // Sin licencia de Twelve Data solo quedan las que salen de Binance (ver fuentes.ts).
 const visible = (m: MarketCardConfig) => TWELVE_DATA_ACTIVO || m.binance !== undefined;
-export const MERCADOS = todosLosMercados.filter(visible);
-export const GRANOS = todosLosGranos.filter(visible);
+// Como literal de array: un "export const X = algo()" el lint lo toma por un componente.
+export const MERCADOS: MarketCardConfig[] = [...todosLosMercados.filter(visible)];
+export const GRANOS: MarketCardConfig[] = [...todosLosGranos.filter(visible)];
 
 // Trigo (WEAT) se sacó de Mercados/Granos: el plan gratuito de Twelve Data
 // permite 8 créditos por minuto y cada símbolo nuevo de esta lista consume
