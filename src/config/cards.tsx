@@ -14,6 +14,7 @@ import {
   IconTrend,
 } from "../components/icons";
 import { InfoFicha } from "../components/InfoFicha";
+import { TWELVE_DATA_ACTIVO } from "./fuentes";
 
 export interface CurrencyCardConfig {
   key: string;
@@ -141,7 +142,7 @@ export interface MarketCardConfig {
 // Bajo el precio va solo el ticker del ETF: la frase completa ("sigue al
 // petróleo WTI") era una leyenda repetida en las ocho tarjetas que en mobile
 // no entraba. Ahora vive en el panel (i) de la tarjeta abierta.
-export const MERCADOS: MarketCardConfig[] = [
+const todosLosMercados: MarketCardConfig[] = [
   {
     key: "oil",
     label: "Petróleo WTI",
@@ -278,7 +279,7 @@ export const MERCADOS: MarketCardConfig[] = [
   },
 ];
 
-export const GRANOS: MarketCardConfig[] = [
+const todosLosGranos: MarketCardConfig[] = [
   {
     key: "soja",
     label: "Soja",
@@ -316,6 +317,11 @@ export const GRANOS: MarketCardConfig[] = [
     ),
   },
 ];
+
+// Sin licencia de Twelve Data solo quedan las que salen de Binance (ver fuentes.ts).
+const visible = (m: MarketCardConfig) => TWELVE_DATA_ACTIVO || m.binance !== undefined;
+export const MERCADOS = todosLosMercados.filter(visible);
+export const GRANOS = todosLosGranos.filter(visible);
 
 // Trigo (WEAT) se sacó de Mercados/Granos: el plan gratuito de Twelve Data
 // permite 8 créditos por minuto y cada símbolo nuevo de esta lista consume

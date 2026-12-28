@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { TWELVE_DATA_ACTIVO } from "../config/fuentes";
 import { esPayloadPorSimbolo, esRiesgoPais, pedirJson } from "../lib/http";
 import { loadFromCache, saveToCache } from "../lib/offlineCache";
 import type { MarketQuote, RiesgoPais } from "../types";
 import { ESPERA_CUPO_MS } from "./useHistorico";
 import { estaOffline, fetchResource, type ResourceEntry, type ResourceStatus } from "./useResource";
 
-const MARKET_KEYS = ["oil", "spy", "dow", "nasdaq", "brasil", "argentina", "soja", "maiz"] as const;
+const MARKET_KEYS: readonly string[] = TWELVE_DATA_ACTIVO
+  ? ["oil", "spy", "dow", "nasdaq", "brasil", "argentina", "soja", "maiz"]
+  : [];
 
 const RIESGO_PAIS_URL = "https://api.argentinadatos.com/v1/finanzas/indices/riesgo-pais/ultimo";
 const RIESGO_PAIS_CACHE_KEY = "riesgoPais";
@@ -111,6 +114,7 @@ export function useMarketData() {
         setState((prev) => ({ ...prev, riesgoPais: entry }));
       })(),
       (async () => {
+        if (!TWELVE_DATA_ACTIVO) return;
         if (estaOffline()) {
           const cached = loadFromCache<Record<string, MarketQuote | null>>(MARKETS_CACHE_KEY);
           setState((prev) => ({

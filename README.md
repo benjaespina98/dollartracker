@@ -19,9 +19,10 @@ Live app: <https://dollartracker.vercel.app>
 
 - Dollar rates: oficial, blue, MEP, CCL, cripto and tarjeta.
 - Euro and Brazilian real quotes.
-- Country risk and international markets: oil, gold, S&P 500, Dow Jones,
-  Nasdaq, Ibovespa and Merval (ETF proxies for the indices).
-- Soybean and corn futures (ETF proxies).
+- Country risk and gold.
+- Oil, stock indices and grains (ETF proxies) are built in but switched off:
+  Twelve Data's free plan does not allow public display. See
+  `src/config/fuentes.ts`.
 - Crypto prices: BTC, ETH, SOL and XRP.
 - Per-card history (7d / 30d / 90d / 1 year), with share and copy.
 - Converter that checks one amount against every rate at once.
@@ -33,8 +34,8 @@ Live app: <https://dollartracker.vercel.app>
 - Frontend: React 19, TypeScript 5.9, Vite 7.
 - Backend: Vercel Edge Functions (TypeScript), used only as a Twelve Data
   proxy.
-- Data: DolarAPI, ArgentinaDatos, Twelve Data, Binance and CriptoYa public
-  APIs. No own database.
+- Data: DolarAPI, ArgentinaDatos, Binance public APIs (Twelve Data is switched off).
+  No own database.
 - Testing: Vitest 4.
 - Deploy: Vercel.
 

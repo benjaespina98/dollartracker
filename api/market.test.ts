@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import handler from "./market";
 
+// Las pruebas cubren el proxy como si la fuente estuviera habilitada.
+vi.mock("../src/config/fuentes", () => ({ TWELVE_DATA_ACTIVO: true }));
+
 const req = new Request("https://x.test/api/market");
 const fetchOriginal = globalThis.fetch;
 

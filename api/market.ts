@@ -5,6 +5,7 @@
 // _symbols.ts para qué orígenes puede leerla un tercero).
 export const config = { runtime: "edge" };
 
+import { TWELVE_DATA_ACTIVO } from "../src/config/fuentes";
 import { NO_CACHE, SYMBOLS, SYMBOL_LIST, comoObjeto, corsHeaders, pedirATwelveData, validarPedido } from "./_symbols";
 
 // El plan gratuito de Twelve Data da 8 créditos por minuto y 800 por día, y
@@ -36,6 +37,14 @@ export default async function handler(req: Request): Promise<Response> {
 
   const rechazo = validarPedido(req, CACHE_30MIN);
   if (rechazo) return rechazo;
+
+  // Ocultar las tarjetas no alcanza: el endpoint es público (ver fuentes.ts).
+  if (!TWELVE_DATA_ACTIVO) {
+    return new Response(JSON.stringify({ error: "fuente desactivada" }), {
+      status: 404,
+      headers: corsHeaders(NO_CACHE, origin),
+    });
+  }
 
   const apiKey = process.env.TWELVE_DATA_API_KEY;
   if (!apiKey) {

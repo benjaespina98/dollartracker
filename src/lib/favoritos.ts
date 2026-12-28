@@ -2,14 +2,19 @@
 // useState/localStorage) para poder probarla sin renderizar nada — mismo
 // enfoque que recortarRango en useHistorico.
 
+import { TWELVE_DATA_ACTIVO } from "../config/fuentes";
+
 export const FAVORITOS_STORAGE_KEY = "dollartracker-favoritos";
+
+// Tarjetas apagadas (ver config/fuentes): sin esto quedaban huecos en "Fijados".
+const OCULTAS = new Set(TWELVE_DATA_ACTIVO ? [] : ["oil", "spy", "dow", "nasdaq", "brasil", "argentina", "soja", "maiz"]);
 
 export function leerFavoritos(): string[] {
   try {
     const raw = localStorage.getItem(FAVORITOS_STORAGE_KEY);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === "string") : [];
+    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === "string" && !OCULTAS.has(v)) : [];
   } catch {
     return [];
   }

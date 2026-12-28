@@ -323,10 +323,10 @@ export default function App() {
           {mostrarInfoApp && (
             <CardInfoPanel>
               DollarTracker reúne cotizaciones del dólar y otras monedas (DolarAPI), riesgo país (ArgentinaDatos),
-              criptoactivos y oro (Binance) e instrumentos internacionales vía ETF (Twelve Data). Cada tarjeta
-              detalla su fuente, su par o ticker y su metodología en el botón (i). Los
-              valores son de referencia; no constituyen asesoramiento financiero ni recomendación de inversión. Sin
-              cuentas ni backend propio: todo se calcula en este dispositivo.
+              y criptoactivos y oro (Binance). Cada tarjeta detalla su fuente, su par o ticker y su metodología
+              en el botón (i). Los valores son de referencia; no constituyen asesoramiento financiero ni
+              recomendación de inversión. No hace falta una cuenta: tus favoritos se guardan en este dispositivo.{" "}
+              <a href="/privacidad.html">Privacidad</a>
             </CardInfoPanel>
           )}
         </header>
@@ -425,7 +425,7 @@ export default function App() {
             {MERCADOS.map(renderMercado)}
         </Seccion>
 
-        <Seccion title="Granos" columnas={2}>{GRANOS.map(renderMercado)}</Seccion>
+        {GRANOS.length > 0 && <Seccion title="Granos" columnas={2}>{GRANOS.map(renderMercado)}</Seccion>}
 
         <Seccion title="Cripto">{CRIPTO.map(renderMercado)}</Seccion>
         </main>
@@ -440,8 +440,10 @@ export default function App() {
             </div>
             {!pagina && <p className="footerNote">{HOME.parrafos.join(" ")}</p>}
             <p className="footerNote">
-              Datos de DolarAPI, ArgentinaDatos, Binance y Twelve Data. Valores de referencia; no
-              constituyen asesoramiento financiero.
+              Datos de <a href="https://dolarapi.com" target="_blank" rel="noopener">DolarAPI</a>,{" "}
+              <a href="https://argentinadatos.com" target="_blank" rel="noopener">ArgentinaDatos</a> y{" "}
+              <a href="https://www.binance.com" target="_blank" rel="noopener">Binance</a>. Valores de referencia; no
+              constituyen asesoramiento financiero. <a href="/privacidad.html">Privacidad</a>
             </p>
             <nav className="footerNav" aria-label="Cotizaciones">
               {pagina && (

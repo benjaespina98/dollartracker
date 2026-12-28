@@ -19,9 +19,10 @@ App en producción: <https://dollartracker.vercel.app>
 
 - Cotizaciones del dólar: oficial, blue, MEP, CCL, cripto y tarjeta.
 - Cotizaciones del euro y el real brasileño.
-- Riesgo país y mercados internacionales: petróleo, oro, S&P 500, Dow Jones,
-  Nasdaq, Ibovespa y Merval (vía ETFs de referencia para los índices).
-- Futuros de soja y maíz (vía ETFs de referencia).
+- Riesgo país y oro.
+- Petróleo, índices bursátiles y granos (vía ETFs) están programados pero
+  apagados: el plan gratuito de Twelve Data no permite mostrarlos en público.
+  Ver `src/config/fuentes.ts`.
 - Precios cripto: BTC, ETH, SOL y XRP.
 - Histórico por tarjeta (7d / 30d / 90d / 1 año), con compartir y copiar.
 - Cotizador que convierte un monto contra todas las cotizaciones a la vez.
@@ -33,8 +34,8 @@ App en producción: <https://dollartracker.vercel.app>
 - Frontend: React 19, TypeScript 5.9, Vite 7.
 - Backend: Vercel Edge Functions (TypeScript), usadas solo como proxy de
   Twelve Data.
-- Datos: APIs públicas de DolarAPI, ArgentinaDatos, Twelve Data, Binance y
-  CriptoYa. Sin base de datos propia.
+- Datos: APIs públicas de DolarAPI, ArgentinaDatos, Binance (Twelve Data está apagado).
+  Sin base de datos propia.
 - Testing: Vitest 4.
 - Deploy: Vercel.
 

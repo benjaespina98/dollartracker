@@ -1534,6 +1534,15 @@
   text-wrap: pretty;
 }
 
+.footerNote a {
+  color: inherit;
+  text-underline-offset: 2px;
+}
+
+.footerNote a:hover {
+  color: var(--text-strong);
+}
+
 .madeBy {
   flex-shrink: 0;
   display: flex;

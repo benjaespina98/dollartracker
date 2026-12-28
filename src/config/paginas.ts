@@ -30,7 +30,7 @@ export const HOME = {
   h1: "Dólar hoy en Argentina",
   parrafos: [
     "Mirá a cuánto está el dólar hoy en Argentina: oficial, blue, MEP (Bolsa), contado con liquidación, cripto y tarjeta, con precio de compra y venta, brecha con el oficial y evolución del último año.",
-    "También seguís el euro, el real, el riesgo país, Bitcoin y otras criptomonedas, oro, petróleo, granos e índices bursátiles. Es gratis y sin registrarte.",
+    "También seguís el euro, el real, el riesgo país, Bitcoin y otras criptomonedas y el oro. Es gratis y sin registrarte.",
   ],
 };
 

@@ -1,3 +1,4 @@
+import { TWELVE_DATA_ACTIVO } from "../config/fuentes";
 import { useEffect, useState } from "react";
 import { hoyEnArgentina } from "../lib/fechas";
 import { aSerieBitcoin, BTC_KLINES_URL } from "../lib/bitcoin";
@@ -186,6 +187,7 @@ export function useHistoricoMercados(): Record<string, SeriePunto[]> | null {
   const [series, setSeries] = useState<Record<string, SeriePunto[]> | null>(null);
 
   useEffect(() => {
+    if (!TWELVE_DATA_ACTIVO) return;
     let vigente = true;
 
     if (!mercadosEnVuelo) {
