@@ -2,12 +2,15 @@
 // useState/localStorage) para poder probarla sin renderizar nada — mismo
 // enfoque que recortarRango en useHistorico.
 
-import { TWELVE_DATA_ACTIVO } from "../config/fuentes";
+import { BINANCE_ACTIVO, TWELVE_DATA_ACTIVO } from "../config/fuentes";
 
 export const FAVORITOS_STORAGE_KEY = "dollartracker-favoritos";
 
 // Tarjetas apagadas (ver config/fuentes): sin esto quedaban huecos en "Fijados".
-const OCULTAS = new Set(TWELVE_DATA_ACTIVO ? [] : ["oil", "spy", "dow", "nasdaq", "brasil", "argentina", "soja", "maiz"]);
+const OCULTAS = new Set([
+  ...(TWELVE_DATA_ACTIVO ? [] : ["oil", "spy", "dow", "nasdaq", "brasil", "argentina", "soja", "maiz"]),
+  ...(BINANCE_ACTIVO ? [] : ["gold", "btc", "eth", "sol", "xrp"]),
+]);
 
 export function leerFavoritos(): string[] {
   try {

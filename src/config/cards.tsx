@@ -14,7 +14,7 @@ import {
   IconTrend,
 } from "../components/icons";
 import { InfoFicha } from "../components/InfoFicha";
-import { TWELVE_DATA_ACTIVO } from "./fuentes";
+import { BINANCE_ACTIVO, TWELVE_DATA_ACTIVO } from "./fuentes";
 
 export interface CurrencyCardConfig {
   key: string;
@@ -318,8 +318,8 @@ const todosLosGranos: MarketCardConfig[] = [
   },
 ];
 
-// Sin licencia de Twelve Data solo quedan las que salen de Binance (ver fuentes.ts).
-const visible = (m: MarketCardConfig) => TWELVE_DATA_ACTIVO || m.binance !== undefined;
+// Solo las tarjetas cuya fuente está habilitada (ver fuentes.ts).
+const visible = (m: MarketCardConfig) => (m.binance ? BINANCE_ACTIVO : TWELVE_DATA_ACTIVO);
 // Como literal de array: un "export const X = algo()" el lint lo toma por un componente.
 export const MERCADOS: MarketCardConfig[] = [...todosLosMercados.filter(visible)];
 export const GRANOS: MarketCardConfig[] = [...todosLosGranos.filter(visible)];
@@ -333,7 +333,7 @@ export const GRANOS: MarketCardConfig[] = [...todosLosGranos.filter(visible)];
 
 // Cripto y oro no son ETF ni salen de Twelve Data: vienen de Binance, y su
 // variación es la de las últimas 24 horas porque no tienen cierre diario.
-export const CRIPTO: MarketCardConfig[] = [
+const todasLasCripto: MarketCardConfig[] = [
   {
     key: "btc",
     label: "BTC",
@@ -415,3 +415,5 @@ export const CRIPTO: MarketCardConfig[] = [
 
 // USDC se sacó de Cripto: es una stablecoin que siempre vale ~1 dólar, así que
 // mostrarla como cotización no aporta información útil (pedido explícito).
+
+export const CRIPTO: MarketCardConfig[] = [...todasLasCripto.filter(visible)];

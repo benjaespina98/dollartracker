@@ -40,7 +40,7 @@ export default defineConfig({
         name: 'DollarTracker',
         short_name: 'DollarTracker',
         description:
-          'Cotizaciones del dólar (oficial, blue, MEP, CCL, cripto, tarjeta), euro, real brasileño, riesgo país, oro y criptomonedas, en tiempo real.',
+          'Cotizaciones del dólar (oficial, blue, MEP, CCL, cripto, tarjeta), euro, real brasileño y riesgo país, en tiempo real.',
         lang: 'es-AR',
         theme_color: '#08090c',
         background_color: '#08090c',

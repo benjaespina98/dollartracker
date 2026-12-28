@@ -19,11 +19,12 @@ App en producción: <https://dollartracker.vercel.app>
 
 - Cotizaciones del dólar: oficial, blue, MEP, CCL, cripto y tarjeta.
 - Cotizaciones del euro y el real brasileño.
-- Riesgo país y oro.
+- Riesgo país.
 - Petróleo, índices bursátiles y granos (vía ETFs) están programados pero
   apagados: el plan gratuito de Twelve Data no permite mostrarlos en público.
   Ver `src/config/fuentes.ts`.
-- Precios cripto: BTC, ETH, SOL y XRP.
+- Oro y criptomonedas (BTC, ETH, SOL, XRP) están programados pero apagados
+  hasta confirmar el permiso de Binance (`src/config/fuentes.ts`).
 - Histórico por tarjeta (7d / 30d / 90d / 1 año), con compartir y copiar.
 - Cotizador que convierte un monto contra todas las cotizaciones a la vez.
 - Página SEO propia por cotización (`/dolar-blue`, `/dolar-mep`, etc.),

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CRIPTO, GRANOS, MERCADOS, CURRENCY_SECTIONS } from "../config/cards";
-import { HOME, PAGINAS, SITIO, paginaPorRuta } from "../config/paginas";
+import { HOME, PAGINAS, TODAS_LAS_PAGINAS, SITIO, paginaPorRuta } from "../config/paginas";
 import indexHtml from "../../index.html?raw";
 import vercel from "../../vercel.json";
 import { generarSitemap, insertarPrecios, renderizarHome, renderizarPagina, urlDePagina } from "./paginasHtml";
@@ -98,7 +98,7 @@ describe("portada", () => {
 });
 
 it("vercel.json envía todas las páginas a api/pagina", () => {
-  expect(vercel.rewrites[0].source).toBe(`/:slug(${PAGINAS.map((p) => p.slug).join("|")})`);
+  expect(vercel.rewrites[0].source).toBe(`/:slug(${TODAS_LAS_PAGINAS.map((p) => p.slug).join("|")})`);
 });
 
 describe("insertarPrecios", () => {

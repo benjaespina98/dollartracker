@@ -1,3 +1,5 @@
+import { BINANCE_ACTIVO } from "./fuentes";
+
 // Páginas por cotización (/dolar-blue, /dolar-mep…): la misma app, pero con una
 // dirección, un título y un texto propios, que es lo que Google necesita para
 // mostrar el sitio cuando alguien busca "dólar blue hoy". Archivo de datos puro
@@ -26,15 +28,15 @@ export interface PaginaMoneda {
 export const HOME = {
   titulo: "Dólar hoy en Argentina: blue, oficial y MEP | DollarTracker",
   descripcion:
-    "Dólar hoy en Argentina: blue, oficial, MEP, CCL, cripto y tarjeta, con brecha e histórico. También euro, real, riesgo país y Bitcoin. Sin registrarte.",
+    "Dólar hoy en Argentina: blue, oficial, MEP, CCL, cripto y tarjeta, con brecha e histórico. También euro, real y riesgo país. Sin registrarte.",
   h1: "Dólar hoy en Argentina",
   parrafos: [
     "Mirá a cuánto está el dólar hoy en Argentina: oficial, blue, MEP (Bolsa), contado con liquidación, cripto y tarjeta, con precio de compra y venta, brecha con el oficial y evolución del último año.",
-    "También seguís el euro, el real, el riesgo país, Bitcoin y otras criptomonedas y el oro. Es gratis y sin registrarte.",
+    "También seguís el euro, el real y el riesgo país. Es gratis y sin registrarte.",
   ],
 };
 
-export const PAGINAS: PaginaMoneda[] = [
+export const TODAS_LAS_PAGINAS: PaginaMoneda[] = [
   {
     slug: "dolar-oficial",
     clave: "oficial",
@@ -166,6 +168,9 @@ export const PAGINAS: PaginaMoneda[] = [
     ],
   },
 ];
+
+// Las páginas que se publican: sin las de una fuente apagada (ver fuentes.ts).
+export const PAGINAS = TODAS_LAS_PAGINAS.filter((p) => BINANCE_ACTIVO || p.clave !== "btc");
 
 /** Busca la página que corresponde a una ruta del navegador ("/dolar-blue", "/dolar-blue/"…). */
 export function paginaPorRuta(pathname: string): PaginaMoneda | null {

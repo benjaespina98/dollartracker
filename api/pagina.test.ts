@@ -1,6 +1,9 @@
 import { afterEach, expect, it, vi } from "vitest";
 import handler from "./pagina";
 
+// Las pruebas cubren Bitcoin como si la fuente estuviera habilitada.
+vi.mock("../src/config/fuentes", () => ({ BINANCE_ACTIVO: true }));
+
 const PLANTILLA = '<body><div id="root"><h1>x</h1><!--precios--></div></body>';
 const cotizacion = (venta: number) => ({
   moneda: "USD", casa: "x", nombre: "x", compra: venta - 20, venta, fechaActualizacion: "2026-12-23T18:05:00.000Z",
