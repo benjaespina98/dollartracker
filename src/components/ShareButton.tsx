@@ -5,13 +5,15 @@ interface Props {
   /** Línea ya armada que se comparte o se copia */
   texto: string;
   label: string;
+  /** Botón con la palabra "Compartir" a la vista, no solo el ícono */
+  conTexto?: boolean;
 }
 
 // Con menú nativo de compartir (celulares) muestra el ícono de compartir; sin
 // él (escritorio) copia al portapapeles, y el ícono lo dice: dos cuadrados en
 // vez de la flecha. En los dos casos el resultado se avisa con un toast, porque
 // antes copiar no daba ninguna señal más que un tilde de un segundo.
-export default function ShareButton({ texto, label }: Props) {
+export default function ShareButton({ texto, label, conTexto = false }: Props) {
   const nativo = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   async function compartir() {
@@ -35,13 +37,14 @@ export default function ShareButton({ texto, label }: Props) {
 
   return (
     <button
-      className="shareBtn"
+      className={conTexto ? "shareChip calculadora__compartir" : "shareBtn"}
       onClick={compartir}
       type="button"
       aria-label={label}
-      title={nativo ? "Compartir" : "Copiar cotización"}
+      title={nativo ? "Compartir" : conTexto ? "Copiar el resultado" : "Copiar cotización"}
     >
       {nativo ? <IconShare width={15} height={15} /> : <IconCopy width={15} height={15} />}
+      {conTexto && "Compartir"}
     </button>
   );
 }

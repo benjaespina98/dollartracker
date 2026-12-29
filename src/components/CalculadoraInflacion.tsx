@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { SeriePunto } from "../hooks/useHistorico";
 import { parsearMonto } from "../lib/conversion";
 import { INFLACION_DESDE, inflacionDesde, mesDelDato } from "../lib/economia";
-import { pesos, porcentaje } from "../lib/format";
+import { porcentaje } from "../lib/format";
 import CampoMonto from "./CampoMonto";
 import ShareButton from "./ShareButton";
 
@@ -10,6 +10,9 @@ const MESES = Array.from({ length: 12 }, (_, i) =>
   new Intl.DateTimeFormat("es-AR", { month: "long" }).format(new Date(2000, i, 15))
 );
 const dos = (n: number) => String(n).padStart(2, "0");
+
+const enteros = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
+const conCentavos = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS" });
 
 /** "Noviembre de 2026" en medio de una frase va en minúscula. */
 const enFrase = (fecha: string) => mesDelDato(fecha).toLowerCase();
@@ -44,18 +47,20 @@ export default function CalculadoraInflacion({ serie, montoInicial = "100.000", 
   const monto = parsearMonto(texto);
   const variacion = inflacionDesde(serie, origen);
   const equivalente = monto !== null && variacion !== null ? monto * (1 + variacion / 100) : null;
+  // Sin centavos, salvo que redondear cambie el sentido: montos con decimales o muy chicos
+  const formato = monto !== null && (monto < 100 || !Number.isInteger(monto)) ? conCentavos : enteros;
   const frase =
     equivalente !== null
-      ? `${pesos.format(monto!)} de ${enFrase(`${origen}-15`)} equivalen a ${pesos.format(equivalente)} en ${enFrase(ultimaFecha)}`
+      ? `${formato.format(monto!)} de ${enFrase(`${origen}-15`)} equivalen a ${formato.format(equivalente)} en ${enFrase(ultimaFecha)}`
       : null;
 
   return (
     <div className="calculadora">
-      <CampoMonto simbolo="$" texto={texto} onChange={setTexto} etiqueta="Monto en pesos del mes de origen" />
+      <CampoMonto simbolo="$" texto={texto} onChange={setTexto} etiqueta="Monto en pesos que querés actualizar" />
 
       <fieldset className="calculadora__origen">
-        <legend>Mes de origen</legend>
-        <select aria-label="Mes de origen" value={mes} onChange={(e) => setElegido(`${anio}-${e.target.value}`)}>
+        <legend>¿De cuándo es ese monto?</legend>
+        <select aria-label="Mes" value={mes} onChange={(e) => setElegido(`${anio}-${e.target.value}`)}>
           {MESES.map((nombre, i) => {
             const valor = dos(i + 1);
             const fuera = `${anio}-${valor}` < desde || `${anio}-${valor}` > hasta;
@@ -66,7 +71,7 @@ export default function CalculadoraInflacion({ serie, montoInicial = "100.000", 
             );
           })}
         </select>
-        <select aria-label="Año de origen" value={anio} onChange={(e) => setElegido(`${e.target.value}-${mes}`)}>
+        <select aria-label="Año" value={anio} onChange={(e) => setElegido(`${e.target.value}-${mes}`)}>
           {anios.map((a) => (
             <option key={a} value={a}>
               {a}
@@ -81,13 +86,17 @@ export default function CalculadoraInflacion({ serie, montoInicial = "100.000", 
             <p>
               <span className="visuallyHidden">{frase}.</span>
               <span aria-hidden="true">
-                {pesos.format(monto!)} de {enFrase(`${origen}-15`)} equivalen a
-                <strong>{pesos.format(equivalente!)}</strong>
+                {formato.format(monto!)} de {enFrase(`${origen}-15`)} equivalen a
+                <strong>{formato.format(equivalente!)}</strong>
                 en {enFrase(ultimaFecha)}
               </span>
               <span className="calculadora__variacion">Inflación del período: {porcentaje(variacion!, 1)}</span>
             </p>
-            <ShareButton texto={`${frase} (inflación del INDEC) — DollarTracker`} label="Compartir el resultado" />
+            <ShareButton
+              texto={`${frase} (inflación del INDEC) — DollarTracker`}
+              label="Compartir el resultado"
+              conTexto
+            />
           </div>
         ) : (
           <p className="calculadora__aviso">
@@ -97,7 +106,7 @@ export default function CalculadoraInflacion({ serie, montoInicial = "100.000", 
       </div>
 
       <p className="calculadora__nota">
-        Suma la inflación desde el mes siguiente al de origen hasta {enFrase(ultimaFecha)}. Es una referencia, con datos
+        Acumula la inflación desde el mes siguiente al de origen hasta {enFrase(ultimaFecha)}. Es una referencia, con datos
         del INDEC desde 2017.
       </p>
     </div>

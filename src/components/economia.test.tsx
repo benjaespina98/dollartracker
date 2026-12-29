@@ -58,8 +58,20 @@ describe("InflacionCard", () => {
     const html = renderToStaticMarkup(
       <CalculadoraInflacion serie={inflacion} montoInicial="100.000" origenInicial="2026-10" />
     ).replace(/\u00a0/g, " ");
-    expect(html).toContain("$ 100.000,00 de octubre de 2026 equivalen a $ 101.500,00 en noviembre de 2026.");
-    expect(html).toContain("Compartir el resultado");
+    expect(html).toContain("$ 100.000 de octubre de 2026 equivalen a $ 101.500 en noviembre de 2026.");
+    expect(html).toContain("¿De cuándo es ese monto?");
+    expect(html).toContain('aria-label="Compartir el resultado"');
+    expect(html).toContain("</svg>Compartir</button>");
+  });
+
+  it("muestra centavos solo si redondear cambiaría el sentido", () => {
+    const frase = (monto: string) =>
+      renderToStaticMarkup(
+        <CalculadoraInflacion serie={inflacion} montoInicial={monto} origenInicial="2026-10" />
+      ).replace(/\u00a0/g, " ");
+    expect(frase("162.580")).toContain("$ 162.580 de octubre de 2026 equivalen a $ 165.019 en");
+    expect(frase("0,50")).toContain("$ 0,50 de octubre de 2026 equivalen a $ 0,51 en");
+    expect(frase("1.000,75")).toContain("$ 1.000,75 de octubre de 2026 equivalen a $ 1.015,76 en");
   });
 });
 
