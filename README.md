@@ -84,11 +84,7 @@ dollartracker/
 
 ## Author
 
-Benjamín Espina
-
-[LinkedIn](https://linkedin.com/in/benjamin-espina) ·
-[GitHub](https://github.com/benjaespina98) ·
-[Portfolio](https://benjaminespina.com)
+200 OK · [Instagram](https://www.instagram.com/200ok.dev/)
 
 ## License
 
