@@ -36,52 +36,57 @@ const GUIAS = [
   },
 ];
 
-/** Cómo dejar DollarTracker como app. En el celular muestra solo los pasos de ese sistema; ya instalada, nada. */
+/**
+ * Descarga de la app. Si el navegador la instala con un botón, en el celular alcanza con eso; si no, van los pasos
+ * de ese sistema. Ya instalada, no se muestra.
+ */
 export default function Instalar() {
   const { plataforma, embebido, instalada, instalar } = useInstalacion();
   if (instalada) return null;
 
-  const guias = GUIAS.filter((g) => plataforma === "escritorio" || g.plataforma === plataforma);
+  const guias = GUIAS.filter((g) => plataforma === "escritorio" || (g.plataforma === plataforma && !instalar));
 
   return (
     <section className="instalar" aria-labelledby="instalar-titulo">
       <div className="instalar__intro">
         <BrandMark size={56} className="instalar__icono" />
         <h2 className="instalar__titulo" id="instalar-titulo">
-          Llevala como app
+          Descargá la app
         </h2>
         <p className="instalar__texto">
-          Agregala a la pantalla de inicio y abrí las cotizaciones de un toque. No pasa por ninguna tienda y, sin
-          conexión, te muestra el último dato guardado.
+          Las cotizaciones a un toque, desde tu pantalla de inicio. Es gratis y, sin conexión, te muestra el último
+          dato guardado.
         </p>
         {instalar && (
           <button type="button" className="shareChip instalar__boton" onClick={instalar}>
-            Instalar DollarTracker
+            Descargar
           </button>
         )}
       </div>
 
-      <div className="instalar__guias">
-        {guias.map((g) => (
-          <div key={g.plataforma} className="instalar__guia">
-            <h3 className="instalar__subtitulo">
-              {g.titulo} <span>desde {g.navegador}</span>
-            </h3>
-            {embebido && (
-              <p className="instalar__aviso">
-                Estás en el navegador de otra app. Primero abrí esta página en {g.navegador}, desde el menú de arriba.
-              </p>
-            )}
-            <ol className="instalar__pasos">
-              {g.pasos.map((paso, i) => (
-                <li key={i}>
-                  <span>{paso}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        ))}
-      </div>
+      {guias.length > 0 && (
+        <div className="instalar__guias">
+          {guias.map((g) => (
+            <div key={g.plataforma} className="instalar__guia">
+              <h3 className="instalar__subtitulo">
+                {g.titulo} <span>desde {g.navegador}</span>
+              </h3>
+              {embebido && (
+                <p className="instalar__aviso">
+                  Estás en el navegador de otra app. Primero abrí esta página en {g.navegador}, desde el menú de arriba.
+                </p>
+              )}
+              <ol className="instalar__pasos">
+                {g.pasos.map((paso, i) => (
+                  <li key={i}>
+                    <span>{paso}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
