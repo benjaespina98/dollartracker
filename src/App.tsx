@@ -186,8 +186,9 @@ export default function App() {
 
   // Las cotizaciones que puede usar el conversor: las mismas de las tarjetas.
   const opcionesConversor: OpcionConversor[] = CURRENCY_SECTIONS.flatMap((section) => section.cards).map(
-    ({ key, nombre, icon, accent }) => ({
+    ({ key, label, nombre, icon, accent }) => ({
       key,
+      label,
       nombre,
       icon,
       accent,

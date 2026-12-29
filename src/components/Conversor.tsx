@@ -15,6 +15,9 @@ import { IconSwap } from "./icons";
 
 export interface OpcionConversor {
   key: string;
+  /** Nombre corto, el que se ve: la moneda ya la dice la pestaña elegida */
+  label: string;
+  /** Nombre completo, para los lectores de pantalla */
   nombre: string;
   icon: ReactNode;
   accent: string;
@@ -107,7 +110,10 @@ export default function Conversor({ opciones, montoInicial = "" }: Props) {
               <li key={r.key} style={{ "--accent": r.accent } as CSSProperties}>
                 <span className="quoteIcon">{r.icon}</span>
                 <span className="conversor__casa">
-                  <span>{r.nombre}</span>
+                  <span title={r.nombre}>
+                    <span className="visuallyHidden">{r.nombre}</span>
+                    <span aria-hidden="true">{r.label}</span>
+                  </span>
                   {r.conversion && (
                     <small>
                       a {pesos.format(r.conversion.tasa)} ({r.conversion.punta})

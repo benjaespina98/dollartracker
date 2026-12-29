@@ -18,7 +18,8 @@ describe("Conversor", () => {
   it("ordena de mayor a menor, deja al final lo que no tiene dato y avisa lo guardado sin conexión", () => {
     const opcion = (nombre: string, venta: number | null, status: "ready" | "stale" | "error"): OpcionConversor => ({
       key: nombre,
-      nombre,
+      label: nombre,
+      nombre: `Dólar ${nombre.toLowerCase()}`,
       icon: null,
       accent: "#fff",
       moneda: "USD",
@@ -35,8 +36,10 @@ describe("Conversor", () => {
         opciones={[opcion("Caro", 2000, "ready"), opcion("Caído", null, "error"), opcion("Barato", 1000, "stale")]}
       />
     );
-    const posiciones = ["Barato", "Caro", "Caído"].map((n) => lista.indexOf(`>${n}<`));
+    const posiciones = ["Barato", "Caro", "Caído"].map((n) => lista.indexOf(`aria-hidden="true">${n}<`));
     expect(posiciones).toEqual([...posiciones].sort((a, b) => a - b));
+    // Se ve el nombre corto; el completo queda para los lectores de pantalla
+    expect(lista).toContain('<span class="visuallyHidden">Dólar barato</span><span aria-hidden="true">Barato</span>');
     expect(lista).toContain("(venta)");
     expect(lista).toContain("Sin conexión");
     expect(lista).toContain("Sin dato");
