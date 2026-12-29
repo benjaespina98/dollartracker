@@ -28,13 +28,23 @@ export function estaOffline(): boolean {
 export async function fetchResource<T>(
   cacheKey: string,
   fetcher: (signal: AbortSignal) => Promise<T>,
-  signal: AbortSignal
+  signal: AbortSignal,
+  vigenciaMs = 0
 ): Promise<ResourceEntry<T>> {
   if (estaOffline()) {
     const cached = loadFromCache<T>(cacheKey);
     return cached
       ? { data: cached.data, status: "stale", savedAt: cached.savedAt }
       : { data: null, status: "error", savedAt: null };
+  }
+
+  if (vigenciaMs > 0) {
+    const cached = loadFromCache<T>(cacheKey);
+    const edad = cached ? Date.now() - cached.savedAt : -1;
+    // Una edad negativa es un reloj que se atrasó: no se confía en el guardado
+    if (cached && edad >= 0 && edad < vigenciaMs) {
+      return { data: cached.data, status: "ready", savedAt: cached.savedAt };
+    }
   }
 
   try {
@@ -58,6 +68,8 @@ interface UseResourceOptions<T> {
   cacheKey: string;
   fetcher: (signal: AbortSignal) => Promise<T>;
   intervalMs: number;
+  /** Mientras lo guardado sea más nuevo que esto no se vuelve a pedir, ni al reabrir la app */
+  vigenciaMs?: number;
 }
 
 /**
@@ -68,7 +80,7 @@ interface UseResourceOptions<T> {
  * para que la respuesta más vieja no le gane la carrera al setState y pise un
  * dato más fresco.
  */
-export function useResource<T>({ cacheKey, fetcher, intervalMs }: UseResourceOptions<T>) {
+export function useResource<T>({ cacheKey, fetcher, intervalMs, vigenciaMs }: UseResourceOptions<T>) {
   const [entry, setEntry] = useState<ResourceEntry<T>>(() => {
     const cached = loadFromCache<T>(cacheKey);
     return { data: cached?.data ?? null, status: "loading", savedAt: cached?.savedAt ?? null };
@@ -93,10 +105,10 @@ export function useResource<T>({ cacheKey, fetcher, intervalMs }: UseResourceOpt
 
     setEntry((prev) => ({ ...prev, status: "loading" }));
 
-    const resultado = await fetchResource(cacheKey, fetcherRef.current, controlador.signal);
+    const resultado = await fetchResource(cacheKey, fetcherRef.current, controlador.signal, vigenciaMs);
     if (controlador.signal.aborted) return; // un refresh más nuevo ya está en curso
     setEntry(resultado);
-  }, [cacheKey]);
+  }, [cacheKey, vigenciaMs]);
 
   useEffect(() => {
     // La regla react-hooks/set-state-in-effect marca esto porque `refresh`

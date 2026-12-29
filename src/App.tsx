@@ -8,11 +8,12 @@ import Instalar from "./components/Instalar";
 import InflacionCard from "./components/InflacionCard";
 import Pie from "./components/Pie";
 import UvaCard from "./components/UvaCard";
-import { BrandMark, IconGlyph, IconPulse, IconSwap, IconTrend } from "./components/icons";
+import { BrandMark, IconBank, IconGlyph, IconPulse, IconSwap, IconTrend } from "./components/icons";
 import MarketCard from "./components/MarketCard";
 import NetworkBanner from "./components/NetworkBanner";
 import PaginaIntro, { type ValorDePagina } from "./components/PaginaIntro";
 import QuoteCard from "./components/QuoteCard";
+import RendimientosCard from "./components/RendimientosCard";
 import RiesgoPaisCard from "./components/RiesgoPaisCard";
 import FijadoSlot from "./components/FijadoSlot";
 import Seccion from "./components/Seccion";
@@ -28,6 +29,7 @@ import { useFavoritos } from "./hooks/useFavoritos";
 import { useHistoricoMercados } from "./hooks/useHistorico";
 import { useEsMovil } from "./hooks/useEsMovil";
 import { useMarketData } from "./hooks/useMarketData";
+import { useRendimientos } from "./hooks/useRendimientos";
 import { hayAlgunDatoDesactualizado } from "./lib/estadoDatos";
 import { dolares, entero, formatearHora, pesos, porcentaje } from "./lib/format";
 import { esClicDeNavegacionNormal } from "./lib/navegacion";
@@ -51,6 +53,7 @@ export default function App() {
   const { state } = useCotizaciones();
   const { riesgoPais, markets } = useMarketData();
   const { inflacion, uva } = useEconomia();
+  const rendimientos = useRendimientos();
   const feriado = useFeriado();
   const historicoMercados = useHistoricoMercados();
   const binance = useBinanceQuotes(ACTIVOS_BINANCE);
@@ -268,6 +271,20 @@ export default function App() {
     );
   }
 
+  function renderRendimientos() {
+    return (
+      <RendimientosCard
+        key="rendimientos"
+        icon={<IconBank />}
+        accent="#22d3ee"
+        plazoFijo={rendimientos.plazoFijo}
+        billeteras={rendimientos.billeteras}
+        favorito={esFavorito("rendimientos")}
+        onToggleFavorito={() => toggleFavorito("rendimientos")}
+      />
+    );
+  }
+
   // Dispatcher para la sección de Favoritos: cualquier tarjeta de la app se
   // puede favoritear, así que hace falta poder renderizar "la tarjeta que sea"
   // a partir de su sola clave, reusando exactamente el mismo render que usa
@@ -276,6 +293,7 @@ export default function App() {
     if (key === "riesgoPais") return renderRiesgoPais();
     if (key === "inflacion") return renderInflacion();
     if (key === "uva") return renderUva();
+    if (key === "rendimientos") return renderRendimientos();
     const moneda = MONEDA_POR_KEY.get(key);
     if (moneda) return renderMoneda(moneda);
     const mercado = MERCADO_POR_KEY.get(key);
@@ -319,6 +337,7 @@ export default function App() {
     if (key === "riesgoPais") return "Riesgo País";
     if (key === "inflacion") return "Inflación mensual";
     if (key === "uva") return "UVA";
+    if (key === "rendimientos") return "Rendimientos en pesos";
     return MONEDA_POR_KEY.get(key)?.nombre ?? MERCADO_POR_KEY.get(key)?.label ?? key;
   }
 
@@ -481,10 +500,11 @@ export default function App() {
 
         {MERCADOS.length > 0 && <Seccion title="Mercados">{MERCADOS.map(renderMercado)}</Seccion>}
 
-        <Seccion title="Economía" columnas={3}>
+        <Seccion title="Economía" columnas={4}>
           {renderRiesgoPais()}
           {renderInflacion()}
           {renderUva()}
+          {renderRendimientos()}
         </Seccion>
 
         {GRANOS.length > 0 && <Seccion title="Granos" columnas={2}>{GRANOS.map(renderMercado)}</Seccion>}

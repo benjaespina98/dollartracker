@@ -56,11 +56,13 @@ interface Props {
   historicoPropio?: {
     /** En la tarjeta cerrada */
     mini: ReactNode;
-    /** En la fila del celular */
+    /** En la fila del celular; null le deja ese lugar al texto */
     fila: ReactNode;
     /** Con la tarjeta abierta */
     detalle: ReactNode;
   };
+  /** Qué se ve al abrirla, para el tooltip de la fila */
+  alAbrir?: string;
   formatValor: (valor: number) => string;
   skeletonBlocks?: number;
   /** Bloque principal: precio, conversión o valor del índice */
@@ -89,6 +91,7 @@ export default function CardShell({
   serie,
   conGrafico = true,
   historicoPropio,
+  alAbrir = "ver histórico",
   formatValor,
   skeletonBlocks = 1,
   children,
@@ -200,6 +203,7 @@ export default function CardShell({
     return true;
   });
 
+  const claseFila = historicoPropio?.fila === null ? "quoteRow quoteRow--sinGrafico" : "quoteRow";
   const contenidoFila = fila && (
     <>
       <span className="quoteIcon">{icon}</span>
@@ -209,9 +213,11 @@ export default function CardShell({
       </span>
       {hayDatos ? (
         <>
-          <span className="quoteRow__spark">
-            {historicoPropio?.fila ?? (serieMini && <Sparkline valores={serieMini} height={24} />)}
-          </span>
+          {historicoPropio?.fila !== null && (
+            <span className="quoteRow__spark">
+              {historicoPropio?.fila ?? (serieMini && <Sparkline valores={serieMini} height={24} />)}
+            </span>
+          )}
           <span className="quoteRow__valor">
             {fila.valor}
             {fila.chip}
@@ -266,10 +272,10 @@ export default function CardShell({
             <button
               ref={filaRef}
               type="button"
-              className="quoteRow quoteRow--abrible"
+              className={`${claseFila} quoteRow--abrible`}
               onClick={abrir}
               aria-haspopup="dialog"
-              title={`${nombre}: ver histórico`}
+              title={`${nombre}: ${alAbrir}`}
             >
               {contenidoFila}
             </button>

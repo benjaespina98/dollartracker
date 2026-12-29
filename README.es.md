@@ -20,6 +20,7 @@ App en producción: <https://dollartracker.com.ar>
 - Cotizaciones del dólar: oficial, blue, MEP, CCL, cripto y tarjeta.
 - Cotizaciones del euro y el real brasileño.
 - Dólar mayorista, riesgo país, inflación mensual y UVA.
+- Rendimientos en pesos de plazos fijos y billeteras, con calculadora.
 - Aviso en los feriados, cuando las cotizaciones no se mueven.
 - Petróleo, índices bursátiles y granos (vía ETFs) están programados pero
   apagados: el plan gratuito de Twelve Data no permite mostrarlos en público.

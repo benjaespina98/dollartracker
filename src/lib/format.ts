@@ -9,6 +9,15 @@ export const pesos = new Intl.NumberFormat("es-AR", {
   maximumFractionDigits: 2,
 });
 
+export const pesosEnteros = new Intl.NumberFormat("es-AR", {
+  style: "currency",
+  currency: "ARS",
+  maximumFractionDigits: 0,
+});
+
+/** "hasta $ 750.000": el saldo máximo que rinde una cuenta */
+export const textoTope = (tope: number) => `hasta ${pesosEnteros.format(tope)}`;
+
 export const dolares = new Intl.NumberFormat("es-AR", {
   style: "currency",
   currency: "USD",

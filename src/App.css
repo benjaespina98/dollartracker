@@ -2291,6 +2291,10 @@
   gap: 2px;
 }
 
+.quoteRow--sinGrafico {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
 .quoteRow__titulo {
   font-size: 0.95rem;
   font-weight: 700;
@@ -2908,6 +2912,135 @@
   margin: 0;
   font-size: 0.75rem;
   color: var(--text-muted);
+}
+
+/* Rendimientos: las dos tasas más altas, y adentro las listas completas. */
+.rendimientosResumen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+/* Lado a lado si entran; en la tarjeta angosta, una debajo de la otra */
+.rendimientosResumen div {
+  flex: 1 1 150px;
+}
+
+.rendimientosResumen dt,
+.rendimientosResumen dd {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.rendimientosResumen .rendimientosResumen__tasa {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
+}
+
+.rendimientosResumen__tasa span {
+  font-size: 0.7rem;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+
+.listaTasas {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.listaTasas__titulo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.listaTasas__titulo span {
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.listaTasas ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listaTasas li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--card-border);
+  font-size: 0.85rem;
+}
+
+.listaTasas__nombre {
+  min-width: 0;
+  color: var(--text);
+}
+
+.listaTasas small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.listaTasas strong {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-strong);
+}
+
+.listaTasas .rangoBtn {
+  flex: none;
+}
+
+.calculadora__plazo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.calculadora__plazo legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.calculadora__plazo input {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--btn-border);
+  background: var(--card-bg);
+  color: var(--text-strong);
+  font: inherit;
+  /* Menos de 16px hace que iOS agrande la pantalla al tocarlo */
+  font-size: 1rem;
 }
 
 .inflacionResumen {

@@ -20,6 +20,7 @@ Live app: <https://dollartracker.com.ar>
 - Dollar rates: oficial, blue, MEP, CCL, cripto and tarjeta.
 - Euro and Brazilian real quotes.
 - Wholesale (mayorista) dollar, country risk, monthly inflation and UVA.
+- Yields in pesos for fixed-term deposits and wallets, with a calculator.
 - A notice on Argentine holidays, when quotes do not move.
 - Oil, stock indices and grains (ETF proxies) are built in but switched off:
   Twelve Data's free plan does not allow public display. See
