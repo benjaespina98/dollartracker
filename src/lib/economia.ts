@@ -4,8 +4,8 @@ import { fechaDelDia } from "./format";
 export const INFLACION_URL = "https://api.argentinadatos.com/v1/finanzas/indices/inflacion";
 export const UVA_URL = "https://api.argentinadatos.com/v1/finanzas/indices/uva";
 
-/** Meses de inflación que se guardan: el último año y el mismo mes del anterior. */
-export const MESES_A_GUARDAR = 13;
+/** Meses de inflación que se guardan: el período más largo del detalle (5 años). */
+export const MESES_A_GUARDAR = 60;
 /** Días de UVA que se guardan: el último año más los valores ya publicados a futuro. */
 export const DIAS_UVA_A_GUARDAR = 450;
 
@@ -38,4 +38,35 @@ const mesYAnio = new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeri
 export function mesDelDato(fecha: string): string {
   const texto = mesYAnio.format(fechaDelDia(fecha));
   return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+/** "2026-11-30" → número de mes corrido, para comparar meses sin mirar el día. */
+const numeroDeMes = (fecha: string) => Number(fecha.slice(0, 4)) * 12 + Number(fecha.slice(5, 7)) - 1;
+
+/**
+ * Compone los `cantidad` meses que terminan en el último de la serie, en %.
+ * null si falta alguno: con un hueco el resultado sería menor que el real.
+ */
+function componer(serie: SeriePunto[], cantidad: number): number | null {
+  const ultimo = serie.at(-1);
+  if (!ultimo) return null;
+  const porMes = new Map(serie.map((p) => [numeroDeMes(p.fecha), p.valor]));
+  let factor = 1;
+  for (let i = 0; i < cantidad; i++) {
+    const valor = porMes.get(numeroDeMes(ultimo.fecha) - i);
+    if (valor === undefined) return null;
+    factor *= 1 + valor / 100;
+  }
+  return (factor - 1) * 100;
+}
+
+/** Inflación de los últimos 12 meses, hasta el último dato. */
+export function interanual(serie: SeriePunto[]): number | null {
+  return componer(serie, 12);
+}
+
+/** Inflación desde enero del año del último dato. */
+export function acumuladoDelAnio(serie: SeriePunto[]): number | null {
+  const ultimo = serie.at(-1);
+  return ultimo ? componer(serie, Number(ultimo.fecha.slice(5, 7))) : null;
 }

@@ -13,8 +13,11 @@ import { useEffect, useRef, useState } from "react";
  * al ser nativos y vivir en el propio gráfico (más adentro que la tarjeta),
  * frenan ahí mismo la propagación, así que ese gesto de cerrar nunca llega a
  * enterarse del toque.
+ *
+ * Con `barras`, cada dato ocupa un tramo del ancho y la elección queda puesta
+ * al soltar: tocar una barra la deja seleccionada.
  */
-export function useTocarGrafico(cantidadPuntos: number) {
+export function useTocarGrafico(cantidadPuntos: number, { barras = false } = {}) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [indice, setIndice] = useState<number | null>(null);
 
@@ -26,7 +29,9 @@ export function useTocarGrafico(cantidadPuntos: number) {
       const rect = el.getBoundingClientRect();
       if (rect.width === 0) return 0;
       const proporcion = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-      return Math.round(proporcion * (cantidadPuntos - 1));
+      return barras
+        ? Math.min(cantidadPuntos - 1, Math.floor(proporcion * cantidadPuntos))
+        : Math.round(proporcion * (cantidadPuntos - 1));
     };
 
     function onTouchStart(e: TouchEvent) {
@@ -40,13 +45,13 @@ export function useTocarGrafico(cantidadPuntos: number) {
     }
     function onTouchEnd(e: TouchEvent) {
       e.stopPropagation();
-      setIndice(null);
+      if (!barras) setIndice(null);
     }
     function onMouseMove(e: MouseEvent) {
       setIndice(indiceDesdeX(e.clientX));
     }
     function onMouseLeave() {
-      setIndice(null);
+      if (!barras) setIndice(null);
     }
 
     el.addEventListener("touchstart", onTouchStart, { passive: true });
@@ -65,7 +70,7 @@ export function useTocarGrafico(cantidadPuntos: number) {
       el.removeEventListener("mouseleave", onMouseLeave);
       setIndice(null);
     };
-  }, [cantidadPuntos]);
+  }, [cantidadPuntos, barras]);
 
-  return { ref, indice };
+  return { ref, indice, setIndice };
 }

@@ -52,6 +52,15 @@ interface Props {
   serie: SeriePunto[] | null;
   /** Las tarjetas sin serie (euro, real) no reservan el hueco del gráfico */
   conGrafico?: boolean;
+  /** Para series que no son una línea diaria: reemplaza los gráficos de `serie` */
+  historicoPropio?: {
+    /** En la tarjeta cerrada */
+    mini: ReactNode;
+    /** En la fila del celular */
+    fila: ReactNode;
+    /** Con la tarjeta abierta */
+    detalle: ReactNode;
+  };
   formatValor: (valor: number) => string;
   skeletonBlocks?: number;
   /** Bloque principal: precio, conversión o valor del índice */
@@ -79,6 +88,7 @@ export default function CardShell({
   info,
   serie,
   conGrafico = true,
+  historicoPropio,
   formatValor,
   skeletonBlocks = 1,
   children,
@@ -102,7 +112,7 @@ export default function CardShell({
   const abiertaConTeclado = useRef(false);
   const esMovil = useEsMovil();
 
-  const puedeExpandirse = hayDatos && (serie?.length ?? 0) >= 2;
+  const puedeExpandirse = hayDatos && (!!historicoPropio || (serie?.length ?? 0) >= 2);
   // recortarRango recorre toda la serie (hasta 400 puntos por tarjeta): sin
   // memo se rehacía en cada render, incluso al tipear en el conversor.
   const serieMini = useMemo(
@@ -199,7 +209,9 @@ export default function CardShell({
       </span>
       {hayDatos ? (
         <>
-          <span className="quoteRow__spark">{serieMini && <Sparkline valores={serieMini} height={24} />}</span>
+          <span className="quoteRow__spark">
+            {historicoPropio?.fila ?? (serieMini && <Sparkline valores={serieMini} height={24} />)}
+          </span>
           <span className="quoteRow__valor">
             {fila.valor}
             {fila.chip}
@@ -343,10 +355,14 @@ export default function CardShell({
                   haya llegado: si no, las tarjetas pegaban un salto al aparecer
                   el gráfico unos milisegundos después del precio. */}
               {conGrafico && (
-                <SparklineRow valores={serieMini} expandida={expandida} expandible={puedeExpandirse} />
+                <SparklineRow valores={serieMini} expandida={expandida} expandible={puedeExpandirse}>
+                  {historicoPropio?.mini}
+                </SparklineRow>
               )}
 
               <div className="quoteMeta">{meta}</div>
+
+              {expandida && historicoPropio?.detalle}
 
               {expandida && serie && (
                 <Suspense fallback={null}>

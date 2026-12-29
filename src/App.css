@@ -2294,6 +2294,7 @@
 }
 
 .quoteRow__valor .quoteVariation,
+.quoteRow__valor .brechaTag,
 .quoteRow__valor .offlineTag {
   font-size: 0.62rem;
 }
@@ -2709,9 +2710,96 @@
   transition: opacity 0.15s;
 }
 
-.barrasMes__mes:last-child .barrasMes__barra,
+.barrasMes__mes--activo .barrasMes__barra,
 .barrasMes__mes:hover .barrasMes__barra {
   opacity: 1;
+}
+
+.barrasMes--densas {
+  gap: 1px;
+}
+
+.barrasMes--densas .barrasMes__barra {
+  border-radius: 1px 1px 0 0;
+}
+
+/* En la tarjeta cerrada: al pie, dejándole al chip "Histórico" su lugar para que
+   no tape el último mes. */
+.quoteCard--tarjeta .sparklineWrap--propio {
+  padding: 0 40px 0 16px;
+}
+
+.quoteCard--tarjeta .sparklineWrap--propio .barrasMes {
+  flex: 1;
+  height: 100%;
+  margin: 0;
+  padding-bottom: 10px;
+}
+
+.quoteRow__spark .barrasMes {
+  height: 24px;
+  margin: 0;
+  gap: 2px;
+}
+
+.historico__barras {
+  touch-action: none;
+  cursor: pointer;
+}
+
+.historico__barras .barrasMes {
+  height: clamp(72px, 17vh, 130px);
+  margin: 0;
+  gap: 3px;
+  filter: none;
+}
+
+.historico__barras .barrasMes--densas {
+  gap: 1px;
+}
+
+.historico__barras .barrasMes__mes:hover:not(.barrasMes__mes--activo) .barrasMes__barra {
+  opacity: 0.32;
+}
+
+.historico__lectura {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.historico__lectura strong {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
+}
+
+.inflacionResumen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 2px 0 0;
+  font-size: 0.75rem;
+}
+
+.inflacionResumen div {
+  display: flex;
+  gap: 5px;
+}
+
+.inflacionResumen dt {
+  color: var(--text-faint);
+}
+
+.inflacionResumen dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
 }
 
 .quoteCard--tarjeta .sparklineChip {
@@ -2803,6 +2891,7 @@
   }
 
   .quoteRow__valor .quoteVariation,
+  .quoteRow__valor .brechaTag,
   .quoteRow__valor .offlineTag {
     font-size: 0.7rem;
   }

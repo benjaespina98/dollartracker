@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Sparkline from "./Sparkline";
 
 interface Props {
@@ -6,6 +7,8 @@ interface Props {
   expandida: boolean;
   /** Sin serie utilizable no mostramos el chip, porque no hay nada que abrir */
   expandible: boolean;
+  /** Otro gráfico en lugar de la línea (las barras de la inflación) */
+  children?: ReactNode;
 }
 
 // Fila del mini gráfico, con un chip "Histórico" al lado: antes la única
@@ -16,12 +19,12 @@ interface Props {
 // botón sin el resto de la fila alrededor quedaba como una flechita flotando
 // sola, sin pinta de control y sin agregar ninguna forma de cerrar que no
 // hubiera ya.
-export default function SparklineRow({ valores, expandida, expandible }: Props) {
+export default function SparklineRow({ valores, expandida, expandible, children }: Props) {
   if (expandida) return null;
 
   return (
-    <div className="sparklineWrap">
-      {valores && <Sparkline valores={valores} height={60} conArea />}
+    <div className={`sparklineWrap ${children ? "sparklineWrap--propio" : ""}`}>
+      {children ?? (valores && <Sparkline valores={valores} height={60} conArea />)}
       {expandible && (
         <span className="sparklineChip">
           <span className="sparklineChip__label">Histórico</span>

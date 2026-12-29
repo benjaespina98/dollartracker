@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import type { SeriePunto } from "../hooks/useHistorico";
-import { mesDelDato } from "../lib/economia";
+import { acumuladoDelAnio, interanual, mesDelDato } from "../lib/economia";
 import { porcentaje } from "../lib/format";
 import BarrasMensuales from "./BarrasMensuales";
 import CardShell, { type CardStatus } from "./CardShell";
 import { OfflineTag } from "./CardMeta";
+import DetalleInflacion from "./DetalleInflacion";
 import { InfoFicha } from "./InfoFicha";
 
 interface Props {
@@ -23,6 +24,9 @@ export default function InflacionCard({ icon, accent, data, status, savedAt, fav
   const previo = data?.at(-2) ?? null;
   const mes = ultimo ? mesDelDato(ultimo.fecha) : null;
   const texto = ultimo ? porcentaje(ultimo.valor, 1) : null;
+  const anual = data ? interanual(data) : null;
+  const delAnio = data ? acumuladoDelAnio(data) : null;
+  const formatear = (valor: number | null) => (valor === null ? "sin dato" : porcentaje(valor, 1));
   const tituloOffline = "No se pudo actualizar; este es el último valor guardado en este dispositivo";
 
   return (
@@ -36,7 +40,15 @@ export default function InflacionCard({ icon, accent, data, status, savedAt, fav
       favorito={favorito}
       onToggleFavorito={onToggleFavorito}
       serie={null}
-      conGrafico={false}
+      historicoPropio={
+        data && data.length >= 2
+          ? {
+              mini: <BarrasMensuales serie={data} />,
+              fila: <BarrasMensuales serie={data} decorativa />,
+              detalle: <DetalleInflacion serie={data} />,
+            }
+          : undefined
+      }
       formatValor={(valor) => porcentaje(valor, 1)}
       shareText={ultimo ? `Inflación de ${mes!.toLowerCase()}: ${texto} — DollarTracker` : null}
       info={
@@ -45,13 +57,24 @@ export default function InflacionCard({ icon, accent, data, status, savedAt, fav
             Cuánto subieron los precios al consumidor (IPC) en el mes indicado respecto del mes anterior. La mide el
             INDEC y se publica a mediados del mes siguiente.
           </p>
+          <p>
+            La interanual (últimos 12 meses) y el acumulado del año se calculan componiendo los datos mensuales, que
+            vienen redondeados: pueden diferir en una décima de lo publicado.
+          </p>
           <InfoFicha fuente="ArgentinaDatos (dato del INDEC)" referencia="% mensual" referenciaLabel="Unidad" />
         </>
       }
       fila={{
         valor: ultimo && <span className="quoteRow__precio">{texto}</span>,
         detalle: mes,
-        chip: status === "stale" ? <OfflineTag title={tituloOffline} savedAt={savedAt} /> : null,
+        chip:
+          status === "stale" ? (
+            <OfflineTag title={tituloOffline} savedAt={savedAt} />
+          ) : previo ? (
+            <span className="brechaTag">
+              {mesDelDato(previo.fecha).slice(0, 3)}: {porcentaje(previo.valor, 1)}
+            </span>
+          ) : null,
       }}
       meta={
         <>
@@ -70,9 +93,18 @@ export default function InflacionCard({ icon, accent, data, status, savedAt, fav
             <span className="riesgoBlock__value">{texto}</span>
             <span className="riesgoBlock__unit">{mes}</span>
           </div>
+          <dl className="inflacionResumen">
+            <div>
+              <dt>Interanual</dt>
+              <dd>{formatear(anual)}</dd>
+            </div>
+            <div>
+              <dt>Acumulado {ultimo.fecha.slice(0, 4)}</dt>
+              <dd>{formatear(delAnio)}</dd>
+            </div>
+          </dl>
         </div>
       )}
-      {data && <BarrasMensuales serie={data} />}
     </CardShell>
   );
 }

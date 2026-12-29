@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CardStatus } from "./CardShell";
 import AvisoFeriado from "./AvisoFeriado";
+import DetalleInflacion from "./DetalleInflacion";
 import InflacionCard from "./InflacionCard";
 import Instalar from "./Instalar";
 import Pie from "./Pie";
@@ -37,6 +38,18 @@ describe("InflacionCard", () => {
     expect(html).toContain("Noviembre de 2026");
     expect(html).toContain("Octubre: 2,2%");
     expect(html).toContain("Últimos 2 meses. Octubre de 2026: 2,2%; Noviembre de 2026: 1,5%");
+  });
+
+  it("sin los meses necesarios no muestra una interanual a medias", () => {
+    const html = renderToStaticMarkup(<InflacionCard {...comunes} data={inflacion} status="ready" />);
+    expect(html).toContain("<dt>Interanual</dt><dd>sin dato</dd>");
+  });
+
+  it("el detalle se recorre con teclado y anuncia mes y valor", () => {
+    const html = renderToStaticMarkup(<DetalleInflacion serie={inflacion} />);
+    expect(html).toContain('role="slider"');
+    expect(html).toContain('aria-valuetext="Noviembre de 2026: 1,5%"');
+    expect(html).toContain("5 años");
   });
 });
 
