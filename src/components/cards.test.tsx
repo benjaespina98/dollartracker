@@ -32,8 +32,6 @@ const quote = (props: Partial<Parameters<typeof QuoteCard>[0]> = {}) =>
       data={cotizacion}
       status="ready"
       savedAt={null}
-      monto={null}
-      origen="ARS"
       favorito={false}
       onToggleFavorito={() => {}}
       {...props}
@@ -41,26 +39,12 @@ const quote = (props: Partial<Parameters<typeof QuoteCard>[0]> = {}) =>
   );
 
 describe("QuoteCard", () => {
-  it("muestra compra y venta cuando no hay monto tipeado", () => {
+  it("muestra compra y venta", () => {
     const html = quote();
     expect(html).toContain("Compra");
     expect(html).toContain("Venta");
     expect(html).toContain("1.505,00");
     expect(html).toContain("1.525,00");
-  });
-
-  it("cambia a modo conversión cuando hay monto, usando la punta de venta", () => {
-    const html = quote({ monto: 20000, origen: "ARS" });
-    expect(html).not.toContain("Compra");
-    // 20000 / 1525 = 13,11 dólares
-    expect(html).toContain("13,11");
-    expect(html).toContain("(venta)");
-  });
-
-  it("sigue mostrando compra y venta si la tarjeta no aplica al origen elegido", () => {
-    // Monto en euros sobre una tarjeta de dólar: no se inventa una tasa cruzada
-    const html = quote({ monto: 100, origen: "EUR" });
-    expect(html).toContain("Compra");
   });
 
   it("no muestra variación sin cierre anterior con el que comparar", () => {

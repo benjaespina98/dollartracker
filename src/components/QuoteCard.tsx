@@ -1,5 +1,4 @@
 import { useMemo, type ReactNode } from "react";
-import { convertir, formatearMoneda, type MonedaOrigen } from "../lib/conversion";
 import { cierreAnterior } from "../lib/fechas";
 import { formatearFechaHora, formatearHora, pesos, porcentaje } from "../lib/format";
 import { tieneHistorico, useHistoricoDolar } from "../hooks/useHistorico";
@@ -23,9 +22,6 @@ interface Props {
   status: CardStatus;
   /** Date.now() de cuando se guardó el dato que se está mostrando, para el "hace X min" del aviso offline */
   savedAt: number | null;
-  /** Monto tipeado en la barra conversora, null si está vacía */
-  monto: number | null;
-  origen: MonedaOrigen;
   /** % de brecha contra el dólar oficial; null/undefined en las casas que no la muestran (ver config/cards) */
   brecha?: number | null;
   favorito: boolean;
@@ -42,8 +38,6 @@ export default function QuoteCard({
   data,
   status,
   savedAt,
-  monto,
-  origen,
   brecha,
   favorito,
   onToggleFavorito,
@@ -61,13 +55,6 @@ export default function QuoteCard({
     data && cierrePrevio && cierrePrevio.valor !== 0
       ? ((data.venta - cierrePrevio.valor) / cierrePrevio.valor) * 100
       : null;
-
-  // Con monto cargado la tarjeta deja de mostrar compra/venta y pasa a
-  // responder "cuánto me dan": es el modo conversión. Devuelve null cuando
-  // esta tarjeta no aplica al origen elegido (escribiste euros y esta es una
-  // tarjeta de dólar): ahí seguimos con compra/venta.
-  const convertido =
-    data && monto !== null ? convertir(monto, origen, data.moneda, data.compra, data.venta) : null;
 
   const actualizado = data ? new Date(data.fechaActualizacion) : null;
 
@@ -120,18 +107,11 @@ export default function QuoteCard({
       }
       fila={{
         valor:
-          data &&
-          (convertido !== null ? (
-            <span className="quoteRow__precio">{formatearMoneda(convertido.valor, convertido.moneda)}</span>
-          ) : (
-            <ValorAnimado className="quoteRow__precio" valor={data.venta} texto={pesos.format(data.venta)} />
-          )),
+          data && <ValorAnimado className="quoteRow__precio" valor={data.venta} texto={pesos.format(data.venta)} />,
         // Sin popup la compra no tendría dónde verse: va acá.
         detalle:
           data &&
-          (convertido !== null
-            ? `a ${pesos.format(convertido.tasa)} (${convertido.punta})`
-            : !conHistorico
+          (!conHistorico
               ? `Compra ${pesos.format(data.compra)}`
               : brecha != null
                 ? `Brecha ${brecha > 0 ? "+" : ""}${porcentaje(brecha, 1)}`
@@ -175,30 +155,22 @@ export default function QuoteCard({
         </>
       }
     >
-      {data &&
-        (convertido !== null ? (
-          <div className="convertedBlock">
-            <span className="convertedBlock__value">{formatearMoneda(convertido.valor, convertido.moneda)}</span>
-            <span className="convertedBlock__rate">
-              a {pesos.format(convertido.tasa)} ({convertido.punta})
-            </span>
+      {data && (
+        <div className="quotePrices">
+          <div className="quotePriceBlock">
+            <span className="quotePriceLabel">Compra</span>
+            <ValorAnimado className="quotePriceValue" valor={data.compra} texto={pesos.format(data.compra)} />
           </div>
-        ) : (
-          <div className="quotePrices">
-            <div className="quotePriceBlock">
-              <span className="quotePriceLabel">Compra</span>
-              <ValorAnimado className="quotePriceValue" valor={data.compra} texto={pesos.format(data.compra)} />
-            </div>
-            <div className="quotePriceBlock quotePriceBlock--venta">
-              <span className="quotePriceLabel">Venta</span>
-              <ValorAnimado
-                className="quotePriceValue quotePriceValue--accent"
-                valor={data.venta}
-                texto={pesos.format(data.venta)}
-              />
-            </div>
+          <div className="quotePriceBlock quotePriceBlock--venta">
+            <span className="quotePriceLabel">Venta</span>
+            <ValorAnimado
+              className="quotePriceValue quotePriceValue--accent"
+              valor={data.venta}
+              texto={pesos.format(data.venta)}
+            />
           </div>
-        ))}
+        </div>
+      )}
     </CardShell>
   );
 }

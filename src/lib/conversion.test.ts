@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { convertir, formatearMoneda, formatearMontoTipeado, parsearMonto } from "./conversion";
+import { convertir, formatearMoneda, formatearEnVivo, parsearMonto } from "./conversion";
 
 // Intl separa el símbolo del número con espacio duro para que no se corten en
 // dos líneas. Si se compara contra un espacio común, los strings se ven
@@ -86,19 +86,28 @@ describe("formatearMoneda", () => {
   });
 });
 
-describe("formatearMontoTipeado", () => {
-  it("agrega los separadores al salir del campo", () => {
-    expect(formatearMontoTipeado("250000")).toBe("250.000");
-    expect(formatearMontoTipeado("1234,5")).toBe("1.234,5");
+describe("formatearEnVivo", () => {
+  it("agrega los separadores mientras se escribe", () => {
+    expect(formatearEnVivo("2500").texto).toBe("2.500");
+    expect(formatearEnVivo("2.5000").texto).toBe("25.000");
+    expect(formatearEnVivo("1234567,891").texto).toBe("1.234.567,89");
   });
 
-  it("es idempotente y reversible", () => {
-    expect(formatearMontoTipeado("250.000")).toBe("250.000");
-    expect(parsearMonto(formatearMontoTipeado("250000"))).toBe(250000);
+  it("deja escribir los decimales", () => {
+    expect(formatearEnVivo("1.234,").texto).toBe("1.234,");
+    expect(formatearEnVivo(",5")).toEqual({ texto: "0,5", cursor: 3 });
   });
 
-  it("deja intacto lo que no puede parsear", () => {
-    expect(formatearMontoTipeado("abc")).toBe("abc");
-    expect(formatearMontoTipeado("")).toBe("");
+  it("mantiene el cursor junto al mismo dígito al editar en el medio", () => {
+    // "12.500" con un 9 escrito después del 1
+    expect(formatearEnVivo("192.500", 2)).toEqual({ texto: "192.500", cursor: 2 });
+    // "1.000" + un dígito al final
+    expect(formatearEnVivo("1.0005", 6)).toEqual({ texto: "10.005", cursor: 6 });
+  });
+
+  it("descarta símbolos pegados y es reversible con parsearMonto", () => {
+    expect(formatearEnVivo("$ 50000").texto).toBe("50.000");
+    expect(formatearEnVivo("abc").texto).toBe("");
+    expect(parsearMonto(formatearEnVivo("250000,5").texto)).toBe(250000.5);
   });
 });

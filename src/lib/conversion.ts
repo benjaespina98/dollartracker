@@ -54,16 +54,29 @@ export function convertir(
   return null;
 }
 
-const montoFormatter = new Intl.NumberFormat("es-AR", {
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 2,
-});
+/**
+ * Agrega el separador de miles mientras se escribe y dice dónde tiene que
+ * quedar el cursor: después de la misma cantidad de dígitos (o coma) que tenía
+ * a su izquierda, así no salta aunque aparezcan o desaparezcan puntos.
+ */
+export function formatearEnVivo(texto: string, cursor = texto.length): { texto: string; cursor: number } {
+  const utiles = (t: string) => t.replace(/[^\d,]/g, "");
+  const [entera, ...resto] = utiles(texto).split(",");
+  const miles = entera
+    .replace(/^0+(?=\d)/, "")
+    .slice(0, 12)
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const salida = resto.length > 0 ? `${miles || "0"},${resto.join("").slice(0, 2)}` : miles;
 
-// Se aplica al salir del campo, no mientras se escribe: reformatear en cada
-// tecla mueve el cursor de lugar y es insoportable de usar.
-export function formatearMontoTipeado(texto: string): string {
-  const valor = parsearMonto(texto);
-  return valor === null ? texto : montoFormatter.format(valor);
+  let quedan = utiles(texto.slice(0, cursor)).length;
+  // ",5" pasa a "0,5": el cero agregado también queda a la izquierda del cursor
+  if (quedan > 0 && resto.length > 0 && entera === "") quedan++;
+  let posicion = 0;
+  while (posicion < salida.length && quedan > 0) {
+    if (salida[posicion] !== ".") quedan--;
+    posicion++;
+  }
+  return { texto: salida, cursor: posicion };
 }
 
 const formateadores = new Map<string, Intl.NumberFormat>();

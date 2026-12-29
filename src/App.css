@@ -826,32 +826,6 @@
   background: color-mix(in srgb, var(--negative) 16%, transparent);
 }
 
-/* Resultado de la conversión, reemplaza a compra/venta en la tarjeta */
-.convertedBlock {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--accent) 13%, transparent);
-}
-
-.convertedBlock__value {
-  font-family: var(--font-mono);
-  font-size: clamp(1.05rem, 9cqi, 1.35rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  color: var(--text-strong);
-}
-
-.convertedBlock__rate {
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
 /* ── Fila inferior de la tarjeta ──────────────────────────────────────── */
 
 .quoteMeta {
@@ -943,111 +917,176 @@
 
 /* ── Barra conversora ─────────────────────────────────────────────────── */
 
-/* Dos piezas livianas en vez de un bloque con marco propio: el campo de monto
-   (misma superficie y borde que las tarjetas) y un selector de moneda
-   segmentado. Sin colores de acento ni brillos: el cotizador es una
-   herramienta, no el protagonista, y antes desentonaba con el resto. */
-.converter {
+/* El conversor es una superficie como las tarjetas: a la izquierda (arriba en
+   celular) lo que se escribe, a la derecha lo que da. */
+.conversor {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card);
+}
+
+@media (min-width: 760px) {
+  .conversor {
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+    gap: 24px;
+    padding: 20px;
+    align-items: start;
+  }
+}
+
+.conversor__entrada {
   display: flex;
   flex-direction: column;
   gap: 10px;
-}
-
-@media (min-width: 620px) {
-  .converter {
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .converter__field {
-    flex: 1;
-  }
-
-  .monedaTabs {
-    flex-shrink: 0;
-    width: 272px;
-  }
-}
-
-.converter__field {
   min-width: 0;
+}
+
+.conversor__sentido {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  height: 48px;
-  padding: 0 8px 0 16px;
-  border-radius: 14px;
-  border: 1px solid var(--card-border);
-  background: var(--card-bg);
-  transition: border-color 0.2s, box-shadow 0.2s;
+  font-size: 0.85rem;
+  color: var(--text-muted);
 }
 
-.converter__field:hover {
-  border-color: var(--btn-border);
+.conversor__sentido p {
+  margin: 0;
 }
 
-.converter__field:focus-within {
-  border-color: var(--btn-border-hover);
-  box-shadow: 0 0 0 3px var(--btn-bg);
-}
-
-.converter__prefix {
-  flex-shrink: 0;
-  font-weight: 700;
-  color: var(--text-faint);
-  transition: color 0.2s;
-  font-variant-numeric: tabular-nums;
-}
-
-.converter__field:focus-within .converter__prefix {
+.conversor__sentido strong {
   color: var(--text-strong);
 }
 
-.converter__input {
-  flex: 1;
-  min-width: 0;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: var(--text-strong);
-  font-family: inherit;
-  font-size: 1rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-/* El foco ya se ve en el marco del campo; sin esto el input sumaba su propio
-   contorno global adentro del marco. */
-.converter__input:focus-visible {
-  outline: none;
-}
-
-.converter__input::placeholder {
-  font-weight: 400;
-  color: var(--text-faint);
-}
-
-.converter__clear {
+.conversor__boton {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border-radius: 999px;
-  border: none;
+  border: 1px solid var(--btn-border);
   background: var(--btn-bg);
-  color: var(--text-muted);
-  font-size: 0.7rem;
-  line-height: 1;
-  transition: background 0.15s, color 0.15s;
+  color: var(--text);
 }
 
-.converter__clear:hover {
+.conversor__boton:hover {
   background: var(--btn-bg-hover);
-  color: var(--text);
+}
+
+.conversor__campo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 68px;
+  padding: 0 10px 0 16px;
+  border-radius: 14px;
+  background: var(--price-block-bg);
+  border: 1px solid transparent;
+}
+
+.conversor__campo:focus-within {
+  border-color: var(--link);
+}
+
+.conversor__simbolo {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-faint);
+}
+
+.conversor__monto {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-strong);
+  font-family: var(--font-mono);
+  font-size: clamp(1.6rem, 8vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* El foco ya se ve en el marco del campo */
+.conversor__monto:focus-visible {
+  outline: none;
+}
+
+.conversor__monto::placeholder {
+  color: var(--text-faint);
+}
+
+.conversor__salida {
+  min-width: 0;
+}
+
+.conversor__vacio {
+  margin: 0;
+  padding: 8px 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.conversor__resultados {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  column-gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conversor__resultados li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 6px 0;
+  border-top: 1px solid var(--card-border);
+}
+
+.conversor__casa,
+.conversor__valor {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.conversor__casa {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.conversor__casa small,
+.conversor__valor small {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.conversor__valor {
+  align-items: flex-end;
+}
+
+.conversor__valor strong {
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
 }
 
 /* Selector segmentado de la moneda del monto: una sola pista y la opción
@@ -1055,7 +1094,7 @@
 .monedaTabs {
   display: flex;
   gap: 2px;
-  height: 48px;
+  height: 54px;
   padding: 4px;
   border-radius: 14px;
   border: 1px solid var(--card-border);
@@ -2646,8 +2685,7 @@
 
 .quoteCard--tarjeta .quotePriceValue--accent,
 .quoteCard--tarjeta .marketPrice__value,
-.quoteCard--tarjeta .riesgoBlock__value,
-.quoteCard--tarjeta .convertedBlock__value {
+.quoteCard--tarjeta .riesgoBlock__value {
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.25;
@@ -2662,8 +2700,7 @@
   padding: 0;
 }
 
-.quoteCard--tarjeta .riesgoBlock,
-.quoteCard--tarjeta .convertedBlock {
+.quoteCard--tarjeta .riesgoBlock {
   padding: 0;
   background: none;
 }

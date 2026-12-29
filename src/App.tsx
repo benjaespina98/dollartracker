@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } fr
 import "./App.css";
 import AvisoFeriado from "./components/AvisoFeriado";
 import CompartirResumenButton from "./components/CompartirResumenButton";
-import ConverterBar from "./components/ConverterBar";
+import Conversor, { type OpcionConversor } from "./components/Conversor";
 import { CardInfoButton, CardInfoPanel } from "./components/ExpandedChrome";
 import Instalar from "./components/Instalar";
 import InflacionCard from "./components/InflacionCard";
@@ -28,7 +28,6 @@ import { useFavoritos } from "./hooks/useFavoritos";
 import { useHistoricoMercados } from "./hooks/useHistorico";
 import { useEsMovil } from "./hooks/useEsMovil";
 import { useMarketData } from "./hooks/useMarketData";
-import { parsearMonto, type MonedaOrigen } from "./lib/conversion";
 import { hayAlgunDatoDesactualizado } from "./lib/estadoDatos";
 import { dolares, entero, formatearHora, pesos, porcentaje } from "./lib/format";
 import { esClicDeNavegacionNormal } from "./lib/navegacion";
@@ -90,19 +89,10 @@ export default function App() {
   // En celular se reordena arrastrando; en web quedan las flechas.
   const esMovil = useEsMovil();
 
-  // Guardamos el texto crudo que se tipeó (no el número) para no pelear con el
-  // cursor mientras se escribe "1.234,5"; el parseo se hace acá una sola vez.
-  const [montoTexto, setMontoTexto] = useState("");
-  const [origen, setOrigen] = useState<MonedaOrigen>("ARS");
-  const monto = parsearMonto(montoTexto);
-  // El cotizador vive plegado en la sección Dólar y se abre a pedido. Al
-  // cerrarlo se borra el monto: si no, las tarjetas seguirían mostrando una
-  // conversión sin que se vea de dónde sale.
+  // El conversor vive plegado en la sección Dólar y se abre a pedido; al
+  // cerrarlo se desmonta y el monto se borra.
   const [mostrarConversor, setMostrarConversor] = useState(false);
-  const alternarConversor = () => {
-    if (mostrarConversor) setMontoTexto("");
-    setMostrarConversor(!mostrarConversor);
-  };
+  const alternarConversor = () => setMostrarConversor((v) => !v);
   const [mostrarInfoApp, setMostrarInfoApp] = useState(false);
 
   // El "Acerca de" del header se cierra tocando afuera del header o con Escape.
@@ -194,6 +184,20 @@ export default function App() {
     );
   }
 
+  // Las cotizaciones que puede usar el conversor: las mismas de las tarjetas.
+  const opcionesConversor: OpcionConversor[] = CURRENCY_SECTIONS.flatMap((section) => section.cards).map(
+    ({ key, nombre, icon, accent }) => ({
+      key,
+      nombre,
+      icon,
+      accent,
+      moneda: key.startsWith("eur") ? "EUR" : key.startsWith("brl") ? "BRL" : "USD",
+      data: state[key]?.data ?? null,
+      status: state[key]?.status ?? "loading",
+      savedAt: state[key]?.savedAt ?? null,
+    })
+  );
+
   function renderMoneda({ key, label, nombre, accent, icon, conBrecha, descripcion }: CurrencyCardConfig) {
     const ventaCasa = state[key]?.data?.venta ?? null;
     const brecha =
@@ -211,8 +215,6 @@ export default function App() {
         data={state[key]?.data ?? null}
         status={state[key]?.status ?? "loading"}
         savedAt={state[key]?.savedAt ?? null}
-        monto={monto}
-        origen={origen}
         brecha={brecha}
         favorito={esFavorito(key)}
         onToggleFavorito={() => toggleFavorito(key)}
@@ -466,13 +468,7 @@ export default function App() {
               section.title === "Dólar" ? (
                 <>
                   {mostrarConversor && (
-                    <ConverterBar
-                      monto={montoTexto}
-                      origen={origen}
-                      onMontoChange={setMontoTexto}
-                      onOrigenChange={setOrigen}
-                      autoFocus
-                    />
+                    <Conversor opciones={opcionesConversor} />
                   )}
                 </>
               ) : undefined

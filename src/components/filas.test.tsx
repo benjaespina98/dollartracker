@@ -43,8 +43,6 @@ const quote = (props: Partial<Parameters<typeof QuoteCard>[0]> = {}) =>
       data={cotizacion}
       status="ready"
       savedAt={null}
-      monto={null}
-      origen="ARS"
       favorito={false}
       onToggleFavorito={() => {}}
       {...props}
@@ -75,12 +73,6 @@ describe("QuoteCard en celular", () => {
   it("con histórico la fila es un botón que abre el detalle", () => {
     const html = quote();
     expect(html).toContain('<button type="button" class="quoteRow quoteRow--abrible"');
-  });
-
-  it("en modo conversión muestra el resultado en la fila", () => {
-    const html = quote({ monto: 100000, origen: "ARS" });
-    expect(html).toContain("US$");
-    expect(html).toContain("(venta)");
   });
 
   it("avisa cuando no hay dato y mientras carga", () => {
