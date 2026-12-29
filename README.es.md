@@ -21,11 +21,12 @@ App en producción: <https://dollartracker.com.ar>
 - Cotizaciones del euro y el real brasileño.
 - Dólar mayorista, riesgo país, inflación mensual y UVA.
 - Rendimientos en pesos de plazos fijos y billeteras, con calculadora.
+- Oro y plata por onza, en dólares y en pesos al MEP.
 - Aviso en los feriados, cuando las cotizaciones no se mueven.
 - Petróleo, índices bursátiles y granos (vía ETFs) están programados pero
   apagados: el plan gratuito de Twelve Data no permite mostrarlos en público.
   Ver `src/config/fuentes.ts`.
-- Oro y criptomonedas (BTC, ETH, SOL, XRP) están programados pero apagados
+- Las criptomonedas (BTC, ETH, SOL, XRP) y el token de oro PAXG están programados pero apagados
   hasta confirmar el permiso de Binance (`src/config/fuentes.ts`).
 - Histórico por tarjeta (7d / 30d / 90d / 1 año), con compartir y copiar.
 - Cotizador que convierte un monto contra todas las cotizaciones a la vez.
@@ -37,7 +38,7 @@ App en producción: <https://dollartracker.com.ar>
 - Frontend: React 19, TypeScript 5.9, Vite 7.
 - Backend: Vercel Edge Functions (TypeScript), usadas solo como proxy de
   Twelve Data.
-- Datos: APIs públicas de DolarAPI, ArgentinaDatos, Binance (Twelve Data está apagado).
+- Datos: APIs públicas de DolarAPI, ArgentinaDatos, BCRA, Binance (Twelve Data está apagado).
   Sin base de datos propia.
 - Testing: Vitest 4.
 - Deploy: Vercel.

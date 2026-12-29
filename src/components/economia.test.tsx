@@ -134,9 +134,10 @@ describe("AvisoFeriado", () => {
 describe("Pie", () => {
   const html = renderToStaticMarkup(<Pie slugActual={null} onNavegar={() => () => {}} />);
 
-  it("cita las dos fuentes con su enlace y lleva a privacidad y a 200ok.dev", () => {
+  it("cita las fuentes con su enlace y lleva a privacidad y a 200ok.dev", () => {
     expect(html).toContain('href="https://dolarapi.com"');
     expect(html).toContain('href="https://argentinadatos.com"');
+    expect(html).toContain('href="https://www.bcra.gob.ar/apis-banco-central/"');
     expect(html).toContain('href="/privacidad.html"');
     expect(html).toContain("200ok.dev");
   });

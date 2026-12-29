@@ -21,11 +21,12 @@ Live app: <https://dollartracker.com.ar>
 - Euro and Brazilian real quotes.
 - Wholesale (mayorista) dollar, country risk, monthly inflation and UVA.
 - Yields in pesos for fixed-term deposits and wallets, with a calculator.
+- Gold and silver per troy ounce, in dollars and in pesos at the MEP rate.
 - A notice on Argentine holidays, when quotes do not move.
 - Oil, stock indices and grains (ETF proxies) are built in but switched off:
   Twelve Data's free plan does not allow public display. See
   `src/config/fuentes.ts`.
-- Gold and crypto prices (BTC, ETH, SOL, XRP) are built in but switched off
+- Crypto prices (BTC, ETH, SOL, XRP) and the PAXG gold token are built in but switched off
   until Binance's permission is confirmed (`src/config/fuentes.ts`).
 - Per-card history (7d / 30d / 90d / 1 year), with share and copy.
 - Converter that checks one amount against every rate at once.
@@ -37,7 +38,7 @@ Live app: <https://dollartracker.com.ar>
 - Frontend: React 19, TypeScript 5.9, Vite 7.
 - Backend: Vercel Edge Functions (TypeScript), used only as a Twelve Data
   proxy.
-- Data: DolarAPI, ArgentinaDatos, Binance public APIs (Twelve Data is switched off).
+- Data: DolarAPI, ArgentinaDatos, BCRA, Binance public APIs (Twelve Data is switched off).
   No own database.
 - Testing: Vitest 4.
 - Deploy: Vercel.

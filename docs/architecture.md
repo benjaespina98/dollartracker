@@ -17,9 +17,10 @@ shows data (marked as such) when offline or when a source fails.
 | Country risk | [ArgentinaDatos](https://argentinadatos.com) | No key required |
 | Monthly inflation, UVA | ArgentinaDatos | No key required. The UVA series includes future dates; the app shows today's value (Argentina time) |
 | Yields in pesos (fixed-term deposits, wallets) | ArgentinaDatos | `tasas/plazoFijo` and `fci/otros/ultimo`. At most one successful request every 3 hours per series, also across visits. Everything is converted to TEA (effective annual rate). Wallet rates older than 7 days are dropped (`src/lib/rendimientos.ts`) |
+| Gold, silver | [BCRA](https://www.bcra.gob.ar/apis-banco-central/) (`estadisticascambiarias/v1.0`, `XAU` and `XAG`) | No key required, called directly from the client. `tipoPase` is dollars per troy ounce, one value per business day. One request per metal returns price and history (400 days), at most one successful request every 3 hours. Pesos use the MEP ask price and are hidden when it is missing or older than an hour (`src/lib/metales.ts`). Reuse terms: [legal notice](https://www.bcra.gob.ar/aviso-legal/) |
 | Holidays | ArgentinaDatos | Bank holidays; national holidays while the year's bank list is not published |
 | Oil, S&P 500, Dow Jones, Nasdaq, Ibovespa, Merval, soybean, corn | [Twelve Data](https://twelvedata.com) (ETF proxies) | Proxied through `api/market.ts` and `api/history.ts`, server-side key |
-| Gold, BTC, ETH, SOL, XRP | [Binance](https://www.binance.com) public API | No key required, called directly from the client |
+| PAXG (gold token), BTC, ETH, SOL, XRP | [Binance](https://www.binance.com) public API | No key required, called directly from the client |
 
 Each card fetches, validates and caches its own data independently
 (`src/lib/http.ts`): 8 second timeout per attempt, 2 retries with exponential

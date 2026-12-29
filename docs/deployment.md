@@ -24,7 +24,7 @@ every route:
   script in `index.html`. If that inline script changes, its hash has to be
   recalculated and updated here, or the browser will block it.
 - `connect-src` lists every third-party host the client calls directly
-  (DolarAPI, ArgentinaDatos, Binance). A new data
+  (DolarAPI, ArgentinaDatos, BCRA, Binance). A new data
   source needs its host added here.
 - Also set: `X-Content-Type-Options: nosniff`, `Referrer-Policy:
   strict-origin-when-cross-origin`, `X-Frame-Options: DENY`,

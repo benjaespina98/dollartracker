@@ -8,8 +8,9 @@ import Instalar from "./components/Instalar";
 import InflacionCard from "./components/InflacionCard";
 import Pie from "./components/Pie";
 import UvaCard from "./components/UvaCard";
-import { BrandMark, IconBank, IconGlyph, IconPulse, IconSwap, IconTrend } from "./components/icons";
+import { BrandMark, IconBank, IconGlyph, IconIngot, IconPulse, IconSwap, IconTrend } from "./components/icons";
 import MarketCard from "./components/MarketCard";
+import MetalCard from "./components/MetalCard";
 import NetworkBanner from "./components/NetworkBanner";
 import PaginaIntro, { type ValorDePagina } from "./components/PaginaIntro";
 import QuoteCard from "./components/QuoteCard";
@@ -29,6 +30,7 @@ import { useFavoritos } from "./hooks/useFavoritos";
 import { useHistoricoMercados } from "./hooks/useHistorico";
 import { useEsMovil } from "./hooks/useEsMovil";
 import { useMarketData } from "./hooks/useMarketData";
+import { useMetales } from "./hooks/useMetales";
 import { useRendimientos } from "./hooks/useRendimientos";
 import { hayAlgunDatoDesactualizado } from "./lib/estadoDatos";
 import { dolares, entero, formatearHora, pesos, porcentaje } from "./lib/format";
@@ -43,6 +45,10 @@ const MONEDA_POR_KEY = new Map<string, CurrencyCardConfig>(
 );
 // El rojo de la tarjeta de Riesgo País; lo usan la tarjeta y el encabezado de su página.
 const RIESGO_PAIS_ACENTO = "#f87171";
+const METALES = [
+  { key: "oro", label: "Oro", accent: "#eab308" },
+  { key: "plata", label: "Plata", accent: "#cbd5e1" },
+] as const;
 const MERCADO_POR_KEY = new Map<string, MarketCardConfig>([...MERCADOS, ...GRANOS, ...CRIPTO].map((m) => [m.key, m]));
 // Activos cuyo precio e histórico salen de Binance (cripto y oro).
 const ACTIVOS_BINANCE: ActivoBinance[] = [...MERCADOS, ...GRANOS, ...CRIPTO]
@@ -54,6 +60,7 @@ export default function App() {
   const { riesgoPais, markets } = useMarketData();
   const { inflacion, uva } = useEconomia();
   const rendimientos = useRendimientos();
+  const metales = useMetales();
   const feriado = useFeriado();
   const historicoMercados = useHistoricoMercados();
   const binance = useBinanceQuotes(ACTIVOS_BINANCE);
@@ -285,6 +292,23 @@ export default function App() {
     );
   }
 
+  function renderMetal({ key, label, accent }: (typeof METALES)[number]) {
+    return (
+      <MetalCard
+        key={key}
+        label={label}
+        icon={<IconIngot />}
+        accent={accent}
+        data={metales[key].data}
+        status={metales[key].status}
+        savedAt={metales[key].savedAt}
+        mep={state.bolsa}
+        favorito={esFavorito(key)}
+        onToggleFavorito={() => toggleFavorito(key)}
+      />
+    );
+  }
+
   // Dispatcher para la sección de Favoritos: cualquier tarjeta de la app se
   // puede favoritear, así que hace falta poder renderizar "la tarjeta que sea"
   // a partir de su sola clave, reusando exactamente el mismo render que usa
@@ -294,6 +318,8 @@ export default function App() {
     if (key === "inflacion") return renderInflacion();
     if (key === "uva") return renderUva();
     if (key === "rendimientos") return renderRendimientos();
+    const metal = METALES.find((m) => m.key === key);
+    if (metal) return renderMetal(metal);
     const moneda = MONEDA_POR_KEY.get(key);
     if (moneda) return renderMoneda(moneda);
     const mercado = MERCADO_POR_KEY.get(key);
@@ -338,6 +364,8 @@ export default function App() {
     if (key === "inflacion") return "Inflación mensual";
     if (key === "uva") return "UVA";
     if (key === "rendimientos") return "Rendimientos en pesos";
+    const metal = METALES.find((m) => m.key === key);
+    if (metal) return metal.label;
     return MONEDA_POR_KEY.get(key)?.nombre ?? MERCADO_POR_KEY.get(key)?.label ?? key;
   }
 
@@ -388,8 +416,8 @@ export default function App() {
           {mostrarInfoApp && (
             <CardInfoPanel>
               <p>
-                Dólar, otras monedas e indicadores de Argentina en una sola pantalla, sin crear una cuenta. Abrí una
-                tarjeta para ver su histórico, y tocá su botón (i) para saber qué mide.
+                Dólar, otras monedas, metales e indicadores de Argentina en una sola pantalla, sin crear una cuenta.
+                Abrí una tarjeta para ver su histórico, y tocá su botón (i) para saber qué mide.
               </p>
               <p>Valores de referencia; no constituyen asesoramiento financiero ni recomendación de inversión.</p>
               <dl className="infoFicha">
@@ -400,6 +428,10 @@ export default function App() {
                 <div>
                   <dt>Indicadores e históricos</dt>
                   <dd>ArgentinaDatos</dd>
+                </div>
+                <div>
+                  <dt>Oro y plata</dt>
+                  <dd>BCRA</dd>
                 </div>
                 <div>
                   <dt>Tus fijados</dt>
@@ -497,6 +529,10 @@ export default function App() {
             {section.cards.map(renderMoneda)}
           </Seccion>
         ))}
+
+        <Seccion title="Metales" columnas={2}>
+          {METALES.map(renderMetal)}
+        </Seccion>
 
         {MERCADOS.length > 0 && <Seccion title="Mercados">{MERCADOS.map(renderMercado)}</Seccion>}
 

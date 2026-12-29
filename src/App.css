@@ -2797,6 +2797,14 @@
   background: none;
 }
 
+/* El equivalente en pesos, debajo de la onza en dólares */
+.metalPesos {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
 .quoteCard--tarjeta .quoteMeta {
   justify-content: flex-start;
   gap: 6px;

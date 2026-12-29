@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { Cotizacion, MarketQuote, RiesgoPais } from "../types";
 import MarketCard from "./MarketCard";
+import MetalCard from "./MetalCard";
 import QuoteCard from "./QuoteCard";
 import RiesgoPaisCard from "./RiesgoPaisCard";
 
@@ -136,5 +137,34 @@ describe("MarketCard y RiesgoPaisCard en celular", () => {
     expect(html).toContain("quoteRow");
     expect(html).toContain("573 pb");
     expect(html).toContain("Moderado");
+  });
+});
+
+describe("MetalCard en celular", () => {
+  const fila = (status: "ready" | "stale") => {
+    const ahora = new Date();
+    return renderToStaticMarkup(
+      <MetalCard
+        label="Oro"
+        icon={null}
+        accent="#fff"
+        data={[{ fecha: ahora.toISOString().slice(0, 10), valor: 3900 }]}
+        status={status}
+        savedAt={null}
+        mep={{ data: { ...cotizacion, venta: 1500, fechaActualizacion: ahora.toISOString() }, status: "ready", savedAt: ahora.getTime() }}
+        favorito={false}
+        onToggleFavorito={() => {}}
+      />
+    ).replace(/\u00a0/g, " ");
+  };
+
+  it("la fila lleva la onza en dólares y los pesos aclarando que son al MEP", () => {
+    expect(fila("ready")).toContain("US$ 3.900,00");
+    expect(fila("ready")).toMatch(/\$ 5\.850\.000<br\/>al MEP · \d{2}\/\d{2}/);
+  });
+
+  it("sin conexión deja solo la fecha, para que entre el aviso", () => {
+    expect(fila("stale")).toContain("Sin conexión");
+    expect(fila("stale")).not.toContain("MEP");
   });
 });

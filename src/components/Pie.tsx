@@ -15,6 +15,11 @@ const FUENTES = [
     url: "https://argentinadatos.com",
     datos: "Riesgo país, inflación, UVA, feriados e históricos",
   },
+  {
+    nombre: "Banco Central (BCRA)",
+    url: "https://www.bcra.gob.ar/apis-banco-central/",
+    datos: "Oro y plata",
+  },
 ];
 
 export default function Pie({ slugActual, onNavegar }: Props) {
