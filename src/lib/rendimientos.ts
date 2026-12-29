@@ -15,7 +15,6 @@ export const DIAS_DE_VIGENCIA = 7;
 /** Plazo y monto de referencia: los que informa el BCRA para comparar bancos. */
 export const DIAS_REFERENCIA = 30;
 export const MONTO_REFERENCIA = 100_000;
-export const DIAS_MAXIMO = 365;
 
 interface TramoPlazoFijo {
   montoMinimo?: number | null;

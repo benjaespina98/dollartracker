@@ -4,7 +4,6 @@ import { useTocarGrafico } from "../hooks/useTocarGrafico";
 import { mesDelDato } from "../lib/economia";
 import { porcentaje } from "../lib/format";
 import BarrasMensuales from "./BarrasMensuales";
-import CalculadoraInflacion from "./CalculadoraInflacion";
 
 const PERIODOS = [
   { meses: 12, label: "12 meses" },
@@ -12,8 +11,8 @@ const PERIODOS = [
   { meses: 60, label: "5 años" },
 ];
 
-/** Barras, lectura de un mes y período. */
-function HistoricoInflacion({ serie }: { serie: SeriePunto[] }) {
+/** Lo que muestra la tarjeta de inflación abierta: barras, lectura de un mes y período. */
+export default function DetalleInflacion({ serie }: { serie: SeriePunto[] }) {
   const [meses, setMeses] = useState(12);
   const visibles = serie.slice(-meses);
   const ultimo = visibles.length - 1;
@@ -89,33 +88,6 @@ function HistoricoInflacion({ serie }: { serie: SeriePunto[] }) {
           </button>
         ))}
       </div>
-    </div>
-  );
-}
-
-const VISTAS = ["Histórico", "Calculadora"];
-
-/** Lo que muestra la tarjeta de inflación abierta. */
-export default function DetalleInflacion({ serie }: { serie: SeriePunto[] }) {
-  const [vista, setVista] = useState(VISTAS[0]);
-
-  return (
-    <div className="detalleInflacion">
-      <div className="monedaTabs" role="group" aria-label="Qué ver de la inflación">
-        {VISTAS.map((v) => (
-          <button
-            key={v}
-            type="button"
-            className={`monedaTab ${v === vista ? "monedaTab--activa" : ""}`}
-            onClick={() => setVista(v)}
-            aria-pressed={v === vista}
-          >
-            {v}
-          </button>
-        ))}
-      </div>
-      {/* Cada vista se monta aparte: el gráfico engancha sus gestos al aparecer */}
-      {vista === VISTAS[0] ? <HistoricoInflacion serie={serie} /> : <CalculadoraInflacion serie={serie} />}
     </div>
   );
 }

@@ -10,6 +10,7 @@ import {
   type Opcion,
   type PlazoFijo,
 } from "../lib/rendimientos";
+import CalculadoraRendimientos from "./CalculadoraRendimientos";
 import { HoraDato, OfflineTag } from "./CardMeta";
 import CardShell, { type CardStatus } from "./CardShell";
 import DetalleRendimientos from "./DetalleRendimientos";
@@ -98,6 +99,13 @@ export default function RendimientosCard({ icon, accent, plazoFijo, billeteras, 
             consultado={plazoFijo.savedAt}
           />
         ),
+        nombreDetalle: "Tasas",
+        calculadora: (
+          <>
+            {offline && <div className="quoteMeta">{offline}</div>}
+            <CalculadoraRendimientos bancos={plazoFijo.data} billeteras={billeteras.data} />
+          </>
+        ),
       }}
       alAbrir="ver todas las tasas y calcular"
       formatValor={(valor) => porcentaje(valor, 1)}
@@ -118,6 +126,11 @@ export default function RendimientosCard({ icon, accent, plazoFijo, billeteras, 
             Todo se muestra en TEA, la tasa efectiva anual: lo que rinde en un año si se reinvierte lo ganado. Los avisos
             suelen mostrar la TNA, que es más baja y no se puede comparar entre un plazo fijo y una cuenta que paga todos
             los días.
+          </p>
+          <p>
+            La calculadora estima la ganancia en pesos, sin contar el monto inicial. En las billeteras supone que la tasa
+            no cambia y que lo ganado queda en la cuenta; si hay un tope, calcula solo hasta ahí. Del plazo fijo aparecen
+            los bancos que informan una tasa para ese plazo y ese monto.
           </p>
           <p>
             Es información, no una recomendación. No incluye fondos comunes, como los que usan algunas billeteras: no

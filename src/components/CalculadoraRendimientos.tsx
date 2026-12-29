@@ -2,7 +2,6 @@ import { useState } from "react";
 import { parsearMonto } from "../lib/conversion";
 import { pesos, pesosEnteros } from "../lib/format";
 import {
-  DIAS_MAXIMO,
   DIAS_REFERENCIA,
   ganancia,
   opcionesBilleteras,
@@ -12,17 +11,18 @@ import {
   type PlazoFijo,
 } from "../lib/rendimientos";
 import CampoMonto from "./CampoMonto";
+import ControlSegmentado from "./ControlSegmentado";
 import ListaRendimientos from "./ListaRendimientos";
 
-/** Los plazos para los que más bancos publican tasa. */
-const PLAZOS = [30, 60, 90, 365];
+/** Los plazos para los que más bancos publican tasa. A 180 días casi ninguno de los grandes la informa. */
+const PLAZOS = [30, 60, 90, 365].map((dias) => ({ valor: dias, texto: `${dias} días` }));
 const SIN_DATO = "No se pudo obtener el dato.";
 
 interface Props {
   bancos: PlazoFijo[] | null;
   billeteras: Billetera[] | null;
   montoInicial?: string;
-  diasIniciales?: string;
+  diasIniciales?: number;
 }
 
 /** Cuánto se gana con un monto y un plazo en cada alternativa. */
@@ -30,15 +30,11 @@ export default function CalculadoraRendimientos({
   bancos,
   billeteras,
   montoInicial = "100.000",
-  diasIniciales = String(DIAS_REFERENCIA),
+  diasIniciales = DIAS_REFERENCIA,
 }: Props) {
   const [texto, setTexto] = useState(montoInicial);
-  const [textoDias, setTextoDias] = useState(diasIniciales);
-
+  const [dias, setDias] = useState(diasIniciales);
   const monto = parsearMonto(texto);
-  const dias = Number(textoDias);
-  const diasValidos = dias >= 1 && dias <= DIAS_MAXIMO;
-  const plazo = dias === 1 ? "1 día" : `${dias} días`;
 
   function grupos(montoElegido: number) {
     const ganado = (o: Opcion) => {
@@ -51,15 +47,13 @@ export default function CalculadoraRendimientos({
     return (
       <>
         <ListaRendimientos
-          titulo={`Plazo fijo a ${plazo}`}
-          aclaracion={null}
+          titulo={`Plazo fijo a ${dias} días`}
           opciones={opcionesPlazoFijo(bancos ?? [], montoElegido, dias)}
-          vacio={bancos ? `Ningún banco de la fuente informa una tasa a ${plazo} para ese monto.` : SIN_DATO}
+          vacio={bancos ? `Ningún banco de la fuente informa una tasa a ${dias} días para ese monto.` : SIN_DATO}
           ganado={ganado}
         />
         <ListaRendimientos
-          titulo={`Cuentas y billeteras, ${plazo}`}
-          aclaracion={null}
+          titulo={`Cuentas y billeteras, ${dias} días`}
           opciones={opcionesBilleteras(billeteras ?? [], { monto: montoElegido, dias }).sort(porGanancia)}
           vacio={billeteras ? "No hay tasas actualizadas para ese monto y plazo." : SIN_DATO}
           ganado={ganado}
@@ -70,45 +64,21 @@ export default function CalculadoraRendimientos({
 
   return (
     <div className="calculadora">
-      <CampoMonto simbolo="$" texto={texto} onChange={setTexto} etiqueta="Monto en pesos" />
+      <div className="conversor__entrada">
+        <CampoMonto simbolo="$" texto={texto} onChange={setTexto} etiqueta="Monto en pesos" />
+        <ControlSegmentado etiqueta="Plazo" opciones={PLAZOS} valor={dias} onChange={setDias} />
+      </div>
 
-      <fieldset className="calculadora__plazo">
-        <legend>¿Cuántos días?</legend>
-        <input
-          type="text"
-          inputMode="numeric"
-          autoComplete="off"
-          aria-label={`Días, de 1 a ${DIAS_MAXIMO}`}
-          aria-invalid={!diasValidos}
-          value={textoDias}
-          onChange={(e) => setTextoDias(e.target.value.replace(/\D/g, "").slice(0, 3))}
-        />
-        {PLAZOS.map((p) => (
-          <button
-            key={p}
-            type="button"
-            className={`rangoBtn ${p === dias ? "rangoBtn--activo" : ""}`}
-            aria-label={`${p} días`}
-            aria-pressed={p === dias}
-            onClick={() => setTextoDias(String(p))}
-          >
-            {p}
-          </button>
-        ))}
-      </fieldset>
-
-      {monto === null || !diasValidos ? (
-        <p className="calculadora__aviso" role="status">
-          {monto === null ? "Escribí un monto." : `Escribí un plazo de 1 a ${DIAS_MAXIMO} días.`}
+      {monto === null ? (
+        <p className="resultados__vacio" role="status">
+          Escribí un monto y compará cuánto se gana con cada opción.
         </p>
       ) : (
         grupos(monto)
       )}
 
-      <p className="calculadora__nota">
-        Ganancia estimada en pesos, sin contar el monto inicial. En las billeteras supone que la tasa no cambia y que lo
-        ganado queda en la cuenta; si hay un tope, calcula solo hasta ahí. Del plazo fijo aparecen los bancos que
-        informan una tasa para ese plazo. Fuente: ArgentinaDatos.
+      <p className="notaDetalle">
+        Ganancia estimada, si la tasa no cambia. Con tope, se calcula hasta ahí. Fuente: ArgentinaDatos.
       </p>
     </div>
   );

@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { SeriePunto } from "../hooks/useHistorico";
 import { parsearMonto } from "../lib/conversion";
 import { INFLACION_DESDE, inflacionDesde, mesDelDato } from "../lib/economia";
 import { porcentaje } from "../lib/format";
 import CampoMonto from "./CampoMonto";
+import FilaResultado from "./FilaResultado";
+import { IconChevron } from "./icons";
 import ShareButton from "./ShareButton";
 
 const MESES = Array.from({ length: 12 }, (_, i) =>
@@ -16,6 +18,26 @@ const conCentavos = new Intl.NumberFormat("es-AR", { style: "currency", currency
 
 /** "Noviembre de 2026" en medio de una frase va en minúscula. */
 const enFrase = (fecha: string) => mesDelDato(fecha).toLowerCase();
+
+interface SelectorProps {
+  etiqueta: string;
+  valor: string;
+  onChange: (valor: string) => void;
+  /** Las <option> */
+  children: ReactNode;
+}
+
+/** La lista nativa del sistema, con el aspecto de una opción del control segmentado. */
+function Selector({ etiqueta, valor, onChange, children }: SelectorProps) {
+  return (
+    <span className="segmentado__selector">
+      <select aria-label={etiqueta} value={valor} onChange={(e) => onChange(e.target.value)}>
+        {children}
+      </select>
+      <IconChevron width={14} height={14} />
+    </span>
+  );
+}
 
 interface Props {
   serie: SeriePunto[];
@@ -56,59 +78,57 @@ export default function CalculadoraInflacion({ serie, montoInicial = "100.000", 
 
   return (
     <div className="calculadora">
-      <CampoMonto simbolo="$" texto={texto} onChange={setTexto} etiqueta="Monto en pesos que querés actualizar" />
+      <div className="conversor__entrada">
+        <CampoMonto simbolo="$" texto={texto} onChange={setTexto} etiqueta="Monto en pesos que querés actualizar" />
 
-      <fieldset className="calculadora__origen">
-        <legend>¿De cuándo es ese monto?</legend>
-        <select aria-label="Mes" value={mes} onChange={(e) => setElegido(`${anio}-${e.target.value}`)}>
-          {MESES.map((nombre, i) => {
-            const valor = dos(i + 1);
-            const fuera = `${anio}-${valor}` < desde || `${anio}-${valor}` > hasta;
-            return (
-              <option key={valor} value={valor} disabled={fuera}>
-                {nombre.charAt(0).toUpperCase() + nombre.slice(1)}
+        <div className="segmentado" role="group" aria-label="Desde qué mes">
+          <span className="segmentado__etiqueta" aria-hidden="true">
+            Desde
+          </span>
+          <Selector etiqueta="Mes" valor={mes} onChange={(m) => setElegido(`${anio}-${m}`)}>
+            {MESES.map((nombre, i) => {
+              const valor = dos(i + 1);
+              const fuera = `${anio}-${valor}` < desde || `${anio}-${valor}` > hasta;
+              return (
+                <option key={valor} value={valor} disabled={fuera}>
+                  {nombre.charAt(0).toUpperCase() + nombre.slice(1)}
+                </option>
+              );
+            })}
+          </Selector>
+          <Selector etiqueta="Año" valor={anio} onChange={(a) => setElegido(`${a}-${mes}`)}>
+            {anios.map((a) => (
+              <option key={a} value={a}>
+                {a}
               </option>
-            );
-          })}
-        </select>
-        <select aria-label="Año" value={anio} onChange={(e) => setElegido(`${e.target.value}-${mes}`)}>
-          {anios.map((a) => (
-            <option key={a} value={a}>
-              {a}
-            </option>
-          ))}
-        </select>
-      </fieldset>
+            ))}
+          </Selector>
+        </div>
+      </div>
 
       <div role="status">
-        {frase ? (
-          <div className="calculadora__resultado">
-            <p>
-              <span className="visuallyHidden">{frase}.</span>
-              <span aria-hidden="true">
-                {formato.format(monto!)} de {enFrase(`${origen}-15`)} equivalen a
-                <strong>{formato.format(equivalente!)}</strong>
-                en {enFrase(ultimaFecha)}
-              </span>
-              <span className="calculadora__variacion">Inflación del período: {porcentaje(variacion!, 1)}</span>
-            </p>
-            <ShareButton
-              texto={`${frase} (inflación del INDEC) — DollarTracker`}
-              label="Compartir el resultado"
-              conTexto
+        {equivalente !== null ? (
+          <ul className="resultados">
+            <FilaResultado
+              nombre={`En ${enFrase(ultimaFecha)}`}
+              detalle={`Inflación del período: ${porcentaje(variacion!, 1)}`}
+              valor={formato.format(equivalente)}
             />
-          </div>
+          </ul>
         ) : (
-          <p className="calculadora__aviso">
-            {variacion === null ? "Falta el dato de algún mes de ese período: no se puede calcular." : "Escribí un monto."}
+          <p className="resultados__vacio">
+            {variacion === null
+              ? "Falta el dato de algún mes de ese período: no se puede calcular."
+              : "Escribí un monto y mirá cuánto equivale ahora."}
           </p>
         )}
       </div>
 
-      <p className="calculadora__nota">
-        Acumula la inflación desde el mes siguiente al de origen hasta {enFrase(ultimaFecha)}. Es una referencia, con datos
-        del INDEC desde 2017.
-      </p>
+      {frase && (
+        <ShareButton texto={`${frase} (inflación del INDEC) — DollarTracker`} label="Compartir el resultado" conTexto />
+      )}
+
+      <p className="notaDetalle">Estimación con la inflación del INDEC, desde 2017.</p>
     </div>
   );
 }

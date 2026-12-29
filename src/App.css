@@ -1029,7 +1029,7 @@
   min-width: 0;
 }
 
-.conversor__vacio {
+.resultados__vacio {
   margin: 0;
   padding: 8px 0;
   text-align: center;
@@ -1037,61 +1037,72 @@
   color: var(--text-muted);
 }
 
-.conversor__resultados {
+.resultados {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   column-gap: 24px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.conversor__resultados li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+.resultados li {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 2px 10px;
   min-height: 56px;
   padding: 6px 0;
   border-top: 1px solid var(--card-border);
 }
 
-.conversor__casa,
-.conversor__valor {
+.resultados__nombre,
+.resultados__valor {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.conversor__casa {
+.resultados__nombre {
+  /* Con un importe muy largo, el valor baja a su propio renglón */
+  flex: 1 1 64px;
+  min-width: 0;
   font-size: 0.86rem;
   font-weight: 700;
   color: var(--text-strong);
 }
 
-.conversor__casa small,
-.conversor__valor small {
+.resultados__nombre small,
+.resultados__valor small {
   font-size: 0.72rem;
   font-weight: 500;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
-.conversor__valor {
+.resultados__valor {
+  max-width: 100%;
+  margin-left: auto;
   align-items: flex-end;
 }
 
-.conversor__valor strong {
+.resultados__valor strong {
   font-family: var(--font-mono);
   font-size: 1.1rem;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
   color: var(--text-strong);
 }
 
-/* Selector segmentado de la moneda del monto: una sola pista y la opción
-   activa como "píldora" más clara, sin cajas sueltas ni color de acento. */
-.monedaTabs {
+/* Acción chica sobre lo que se acaba de calcular: compartir, ver el resto */
+.shareChip.accionResultado {
+  align-self: flex-start;
+  height: 44px;
+}
+
+/* Control segmentado: una sola pista y la opción activa como "píldora" más
+   clara, sin cajas sueltas ni color de acento. */
+.segmentado {
   display: flex;
   gap: 2px;
   height: 54px;
@@ -1101,7 +1112,7 @@
   background: var(--price-block-bg);
 }
 
-.monedaTab {
+.segmentado__opcion {
   flex: 1;
   padding: 0;
   font-size: 0.8rem;
@@ -1114,19 +1125,95 @@
   transition: background 0.18s, color 0.18s, transform 0.12s;
 }
 
-.monedaTab:hover:not(.monedaTab--activa) {
+.segmentado__opcion:hover:not(.segmentado__opcion--activa) {
   color: var(--text-strong);
 }
 
-.monedaTab:active {
+.segmentado__opcion:active {
   transform: scale(0.96);
 }
 
-.monedaTab--activa {
+.segmentado__opcion--activa {
   font-weight: 800;
   background: var(--btn-bg-hover);
   color: var(--text-strong);
   box-shadow: inset 0 0 0 1px var(--btn-border);
+}
+
+/* El mes y el año de la calculadora de inflación, en la misma pista */
+.segmentado__etiqueta {
+  align-self: center;
+  padding: 0 8px 0 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+.segmentado__selector {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.segmentado__selector select {
+  width: 100%;
+  height: 100%;
+  padding: 0 26px 0 10px;
+  border: none;
+  border-radius: 10px;
+  appearance: none;
+  background: var(--btn-bg-hover);
+  box-shadow: inset 0 0 0 1px var(--btn-border);
+  color: var(--text-strong);
+  font: inherit;
+  font-weight: 600;
+  /* Menos de 16px hace que iOS agrande la pantalla al tocarlo */
+  font-size: 1rem;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+/* Con mouse no hay ese problema: el mismo cuerpo que el resto del control */
+@media (hover: hover) and (pointer: fine) {
+  .segmentado__selector select {
+    font-size: 0.8rem;
+  }
+}
+
+/* El año siempre entero; si falta lugar, cede el mes */
+.segmentado__selector:last-child {
+  flex-shrink: 0;
+}
+
+@media (max-width: 350px) {
+  .segmentado__etiqueta {
+    padding: 0 4px 0 6px;
+    letter-spacing: 0;
+  }
+
+  .segmentado__selector select {
+    padding: 0 20px 0 7px;
+    letter-spacing: -0.03em;
+  }
+
+  .segmentado__selector svg {
+    right: 5px;
+  }
+}
+
+.segmentado__selector option {
+  background: var(--card-bg);
+  color: var(--text-strong);
+}
+
+.segmentado__selector svg {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  translate: 0 -50%;
+  color: var(--text-muted);
+  pointer-events: none;
 }
 
 /* ── Histórico ────────────────────────────────────────────────────────── */
@@ -1439,6 +1526,7 @@
 /* El título y los botones del popup flotan sobre el fondo oscurecido: en tema
    claro quedaban oscuros sobre gris. Una base propia les da el contraste. */
 .quoteCard--expandida .quoteHeader {
+  flex-shrink: 0;
   padding: 4px 8px 4px 10px;
   border-radius: 14px;
   background: var(--card-bg);
@@ -2465,7 +2553,7 @@
   .refreshAllBtn:active,
   .refreshAllBtn:hover .refreshAllBtn__icon,
   .shareBtn:active,
-  .monedaTab:active,
+  .segmentado__opcion:active,
   .infoBtn:active,
   .closeBtn:active,
   .shareBtn:hover,
@@ -2477,7 +2565,7 @@
   .sparklineChevron,
   .quoteBody,
   .refreshAllBtn__icon,
-  .monedaTab {
+  .segmentado__opcion {
     transition: none;
   }
 }
@@ -2819,16 +2907,19 @@
   color: var(--text-strong);
 }
 
-.detalleInflacion,
-.calculadora {
+/* Tarjeta abierta con calculadora: las pestañas arriba y una vista por vez */
+.vistas {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
   min-width: 0;
 }
 
-.detalleInflacion .monedaTabs {
-  flex-shrink: 0;
+.calculadora {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
 }
 
 /* La tarjeta entera no deja seleccionar texto; en los campos hace falta, y en
@@ -2839,76 +2930,7 @@
   user-select: text;
 }
 
-.calculadora__origen {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-
-.calculadora__origen legend {
-  margin-bottom: 4px;
-  padding: 0;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
-
-.calculadora__origen select {
-  width: 100%;
-  height: 44px;
-  padding: 0 10px;
-  border-radius: 10px;
-  border: 1px solid var(--btn-border);
-  background: var(--card-bg);
-  color: var(--text-strong);
-  font: inherit;
-  /* Menos de 16px hace que iOS agrande la pantalla al tocarlo */
-  font-size: 1rem;
-}
-
-.calculadora__resultado {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--accent) 13%, transparent);
-}
-
-.calculadora__resultado p {
-  min-width: 0;
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-
-.calculadora__resultado strong {
-  display: block;
-  margin: 2px 0;
-  font-family: var(--font-mono);
-  font-size: clamp(1.3rem, 7cqi, 1.8rem);
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-  color: var(--text-strong);
-}
-
-.calculadora__variacion {
-  display: block;
-  margin-top: 6px;
-  font-weight: 700;
-  color: var(--text-strong);
-}
-
-.calculadora__resultado .calculadora__compartir {
-  justify-content: center;
-  height: 44px;
-}
-
-.calculadora__aviso,
-.calculadora__nota {
+.notaDetalle {
   margin: 0;
   font-size: 0.75rem;
   color: var(--text-muted);
@@ -2963,7 +2985,7 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 2px 10px;
-  margin: 6px 0 0;
+  margin: 0;
   font-size: 0.85rem;
   font-weight: 700;
   color: var(--text-strong);
@@ -2973,74 +2995,6 @@
   font-size: 0.72rem;
   font-weight: 400;
   color: var(--text-muted);
-}
-
-.listaTasas ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.listaTasas li {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  padding: 8px 0;
-  border-top: 1px solid var(--card-border);
-  font-size: 0.85rem;
-}
-
-.listaTasas__nombre {
-  min-width: 0;
-  color: var(--text);
-}
-
-.listaTasas small {
-  display: block;
-  font-size: 0.72rem;
-  color: var(--text-muted);
-}
-
-.listaTasas strong {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  color: var(--text-strong);
-}
-
-.listaTasas .rangoBtn {
-  flex: none;
-}
-
-.calculadora__plazo {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-
-.calculadora__plazo legend {
-  margin-bottom: 4px;
-  padding: 0;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
-
-.calculadora__plazo input {
-  width: 100%;
-  height: 44px;
-  padding: 0 12px;
-  border-radius: 10px;
-  border: 1px solid var(--btn-border);
-  background: var(--card-bg);
-  color: var(--text-strong);
-  font: inherit;
-  /* Menos de 16px hace que iOS agrande la pantalla al tocarlo */
-  font-size: 1rem;
 }
 
 .inflacionResumen {

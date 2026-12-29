@@ -63,7 +63,7 @@ describe("DetalleRendimientos", () => {
 });
 
 describe("CalculadoraRendimientos", () => {
-  const calcular = (monto: string, dias: string) =>
+  const calcular = (monto: string, dias: number) =>
     limpiar(
       renderToStaticMarkup(
         <CalculadoraRendimientos bancos={bancos} billeteras={billeteras} montoInicial={monto} diasIniciales={dias} />
@@ -71,19 +71,37 @@ describe("CalculadoraRendimientos", () => {
     );
 
   it("dice cuánto se gana con cada opción", () => {
-    const html = calcular("100.000", "30");
+    const html = calcular("100.000", 30);
     expect(html).toContain("+$ 1.993"); // 100.000 × 24,25% × 30 / 365
     expect(html).toContain("+$ 2.075"); // Fiwind: 28,39% TEA en 30 días
   });
 
   it("con un monto sobre el tope ordena por lo que se gana, no por la tasa", () => {
-    const html = calcular("2.000.000", "30");
+    const html = calcular("2.000.000", 30);
     expect(html.indexOf("Naranja X")).toBeLessThan(html.indexOf("Fiwind"));
   });
 
-  it("avisa cuando falta un dato o ningún banco informa ese plazo", () => {
-    expect(calcular("", "30")).toContain("Escribí un monto.");
-    expect(calcular("100.000", "")).toContain("Escribí un plazo de 1 a 365 días.");
-    expect(calcular("100.000", "7")).toContain("Ningún banco de la fuente informa una tasa a 7 días");
+  it("ofrece los plazos en un control segmentado y marca el elegido", () => {
+    const html = calcular("100.000", 90);
+    const opciones = [...html.matchAll(/aria-pressed="(true|false)">([^<]+)</g)].map((m) => [m[2], m[1]]);
+    expect(opciones).toEqual([
+      ["30 días", "false"],
+      ["60 días", "false"],
+      ["90 días", "true"],
+      ["365 días", "false"],
+    ]);
+  });
+
+  it("muestra tres por grupo y ofrece ver el resto", () => {
+    const muchos = Array.from({ length: 5 }, (_, i) => ({ ...bancos[0], entidad: `BANCO N${i}` }));
+    const html = renderToStaticMarkup(<CalculadoraRendimientos bancos={muchos} billeteras={billeteras} />);
+    expect(html.match(/Banco N\d/g)).toHaveLength(3);
+    expect(html).toContain("Ver todas (5)");
+    expect(html.match(/Ver todas/g)).toHaveLength(1);
+  });
+
+  it("avisa cuando falta el monto o ningún banco informa ese plazo", () => {
+    expect(calcular("", 30)).toContain("Escribí un monto");
+    expect(calcular("100.000", 60)).toContain("Ningún banco de la fuente informa una tasa a 60 días");
   });
 });

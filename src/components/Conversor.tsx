@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   convertir,
   formatearMoneda,
@@ -11,6 +11,8 @@ import type { Cotizacion } from "../types";
 import CampoMonto from "./CampoMonto";
 import { OfflineTag } from "./CardMeta";
 import type { CardStatus } from "./CardShell";
+import ControlSegmentado from "./ControlSegmentado";
+import FilaResultado from "./FilaResultado";
 import { IconSwap } from "./icons";
 
 export interface OpcionConversor {
@@ -30,7 +32,10 @@ export interface OpcionConversor {
 
 const PESOS = MONEDAS_ORIGEN[0];
 const DIVISAS = MONEDAS_ORIGEN.slice(1);
-const plural = (nombre: string) => nombre.charAt(0).toUpperCase() + nombre.slice(1);
+const PESTANIAS = DIVISAS.map(({ codigo, nombre }) => ({
+  valor: codigo,
+  texto: nombre.charAt(0).toUpperCase() + nombre.slice(1),
+}));
 
 interface Props {
   opciones: OpcionConversor[];
@@ -83,19 +88,7 @@ export default function Conversor({ opciones, montoInicial = "" }: Props) {
           autoFocus
         />
 
-        <div className="monedaTabs" role="group" aria-label="Moneda extranjera">
-          {DIVISAS.map(({ codigo, nombre }) => (
-            <button
-              key={codigo}
-              type="button"
-              className={`monedaTab ${codigo === divisa ? "monedaTab--activa" : ""}`}
-              onClick={() => setDivisa(codigo)}
-              aria-pressed={codigo === divisa}
-            >
-              {plural(nombre)}
-            </button>
-          ))}
-        </div>
+        <ControlSegmentado etiqueta="Moneda extranjera" opciones={PESTANIAS} valor={divisa} onChange={setDivisa} />
       </div>
 
       <div className="conversor__salida">
@@ -103,37 +96,34 @@ export default function Conversor({ opciones, montoInicial = "" }: Props) {
           {monto !== null ? `Resultados en ${destino.nombre}, de mayor a menor` : ""}
         </p>
         {monto === null ? (
-          <p className="conversor__vacio">Escribí un monto y compará cuánto da en cada cotización.</p>
+          <p className="resultados__vacio">Escribí un monto y compará cuánto da en cada cotización.</p>
         ) : (
-          <ul className="conversor__resultados">
+          <ul className="resultados">
             {resultados.map((r) => (
-              <li key={r.key} style={{ "--accent": r.accent } as CSSProperties}>
-                <span className="quoteIcon">{r.icon}</span>
-                <span className="conversor__casa">
+              <FilaResultado
+                key={r.key}
+                icon={r.icon}
+                accent={r.accent}
+                nombre={
                   <span title={r.nombre}>
                     <span className="visuallyHidden">{r.nombre}</span>
                     <span aria-hidden="true">{r.label}</span>
                   </span>
-                  {r.conversion && (
-                    <small>
-                      a {pesos.format(r.conversion.tasa)} ({r.conversion.punta})
-                    </small>
-                  )}
-                </span>
-                <span className="conversor__valor">
-                  {r.conversion ? (
-                    <strong>{formatearMoneda(r.conversion.valor, r.conversion.moneda)}</strong>
-                  ) : (
-                    <small>{r.status === "loading" ? "Cargando…" : "Sin dato"}</small>
-                  )}
-                  {r.status === "stale" && (
-                    <OfflineTag
-                      title="No se pudo actualizar; se usa la última cotización guardada en este dispositivo"
-                      savedAt={r.savedAt}
-                    />
-                  )}
-                </span>
-              </li>
+                }
+                detalle={r.conversion && `a ${pesos.format(r.conversion.tasa)} (${r.conversion.punta})`}
+                valor={r.conversion && formatearMoneda(r.conversion.valor, r.conversion.moneda)}
+                aviso={
+                  <>
+                    {!r.conversion && <small>{r.status === "loading" ? "Cargando…" : "Sin dato"}</small>}
+                    {r.status === "stale" && (
+                      <OfflineTag
+                        title="No se pudo actualizar; se usa la última cotización guardada en este dispositivo"
+                        savedAt={r.savedAt}
+                      />
+                    )}
+                  </>
+                }
+              />
             ))}
           </ul>
         )}

@@ -21,6 +21,7 @@ import { IconPin } from "./icons";
 import ShareButton from "./ShareButton";
 import Sparkline from "./Sparkline";
 import SparklineRow from "./SparklineRow";
+import VistasDetalle from "./VistasDetalle";
 
 const HistoricoPanel = lazy(() => import("./HistoricoPanel"));
 
@@ -60,6 +61,10 @@ interface Props {
     fila: ReactNode;
     /** Con la tarjeta abierta */
     detalle: ReactNode;
+    /** Cómo se llama `detalle` en las pestañas: "Histórico", "Tasas" */
+    nombreDetalle: string;
+    /** Ocupa el lugar del resumen y el detalle al elegir su pestaña */
+    calculadora: ReactNode;
   };
   /** Qué se ve al abrirla, para el tooltip de la fila */
   alAbrir?: string;
@@ -231,6 +236,36 @@ export default function CardShell({
     </>
   );
 
+  const contenido = (
+    <>
+      {children}
+
+      {/* El hueco se reserva desde el vamos aunque la serie todavía no
+          haya llegado: si no, las tarjetas pegaban un salto al aparecer
+          el gráfico unos milisegundos después del precio. */}
+      {conGrafico && (
+        <SparklineRow valores={serieMini} expandida={expandida} expandible={puedeExpandirse}>
+          {historicoPropio?.mini}
+        </SparklineRow>
+      )}
+
+      <div className="quoteMeta">{meta}</div>
+
+      {expandida && historicoPropio?.detalle}
+
+      {expandida && serie && (
+        <Suspense fallback={null}>
+          <HistoricoPanel
+            serie={serie}
+            rango={rango}
+            onRangoChange={setRango}
+            formatValor={formatValor}
+          />
+        </Suspense>
+      )}
+    </>
+  );
+
   return (
     <>
       {expandida && <CardBackdrop onClose={cerrar} />}
@@ -355,30 +390,16 @@ export default function CardShell({
             // corte seco: la animación solo corre al montar (el bloque no se
             // desmonta en refrescos posteriores, mientras hayDatos siga true).
             <div className="quoteBodyContent">
-              {children}
-
-              {/* El hueco se reserva desde el vamos aunque la serie todavía no
-                  haya llegado: si no, las tarjetas pegaban un salto al aparecer
-                  el gráfico unos milisegundos después del precio. */}
-              {conGrafico && (
-                <SparklineRow valores={serieMini} expandida={expandida} expandible={puedeExpandirse}>
-                  {historicoPropio?.mini}
-                </SparklineRow>
-              )}
-
-              <div className="quoteMeta">{meta}</div>
-
-              {expandida && historicoPropio?.detalle}
-
-              {expandida && serie && (
-                <Suspense fallback={null}>
-                  <HistoricoPanel
-                    serie={serie}
-                    rango={rango}
-                    onRangoChange={setRango}
-                    formatValor={formatValor}
-                  />
-                </Suspense>
+              {expandida && historicoPropio ? (
+                <VistasDetalle
+                  tarjeta={nombre}
+                  nombreDatos={historicoPropio.nombreDetalle}
+                  calculadora={historicoPropio.calculadora}
+                >
+                  {contenido}
+                </VistasDetalle>
+              ) : (
+                contenido
               )}
             </div>
           )}

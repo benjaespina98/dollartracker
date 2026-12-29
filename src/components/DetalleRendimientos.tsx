@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { fechaDelDia, formatearDiaMes, formatearMomento, pesosEnteros } from "../lib/format";
 import {
   DIAS_REFERENCIA,
@@ -8,7 +7,6 @@ import {
   type Billetera,
   type PlazoFijo,
 } from "../lib/rendimientos";
-import CalculadoraRendimientos from "./CalculadoraRendimientos";
 import ListaRendimientos from "./ListaRendimientos";
 
 interface Props {
@@ -19,10 +17,10 @@ interface Props {
   consultado: number | null;
 }
 
-const VISTAS = ["Tasas", "Calculadora"];
 const SIN_DATO = "No se pudo obtener el dato.";
 
-function Tasas({ bancos, billeteras, consultado }: Props) {
+/** Todas las tasas, lo que muestra la tarjeta de rendimientos abierta. */
+export default function DetalleRendimientos({ bancos, billeteras, consultado }: Props) {
   const fechas = [...new Set((billeteras ?? []).map((b) => b.fecha))].sort();
   const dia = (fecha: string) => formatearDiaMes(fechaDelDia(fecha));
   const datoDel =
@@ -46,38 +44,10 @@ function Tasas({ bancos, billeteras, consultado }: Props) {
         opciones={opcionesBilleteras(billeteras ?? [])}
         vacio={billeteras ? "No hay tasas actualizadas en la última semana." : SIN_DATO}
       />
-      <p className="calculadora__nota">
-        TEA: lo que rinde en un año si se reinvierte lo ganado. Plazo fijo para {pesosEnteros.format(MONTO_REFERENCIA)},
-        en pesos. Es información, no una recomendación. Fuente: ArgentinaDatos.
+      <p className="notaDetalle">
+        Plazo fijo para {pesosEnteros.format(MONTO_REFERENCIA)}. Es información, no una recomendación. Fuente:
+        ArgentinaDatos.
       </p>
     </>
-  );
-}
-
-/** Lo que muestra la tarjeta de rendimientos abierta. */
-export default function DetalleRendimientos(props: Props) {
-  const [vista, setVista] = useState(VISTAS[0]);
-
-  return (
-    <div className="detalleInflacion">
-      <div className="monedaTabs" role="group" aria-label="Qué ver de los rendimientos">
-        {VISTAS.map((v) => (
-          <button
-            key={v}
-            type="button"
-            className={`monedaTab ${v === vista ? "monedaTab--activa" : ""}`}
-            onClick={() => setVista(v)}
-            aria-pressed={v === vista}
-          >
-            {v}
-          </button>
-        ))}
-      </div>
-      {vista === VISTAS[0] ? (
-        <Tasas {...props} />
-      ) : (
-        <CalculadoraRendimientos bancos={props.bancos} billeteras={props.billeteras} />
-      )}
-    </div>
   );
 }

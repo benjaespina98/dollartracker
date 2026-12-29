@@ -3,6 +3,7 @@ import type { SeriePunto } from "../hooks/useHistorico";
 import { acumuladoDelAnio, interanual, mesDelDato } from "../lib/economia";
 import { porcentaje } from "../lib/format";
 import BarrasMensuales from "./BarrasMensuales";
+import CalculadoraInflacion from "./CalculadoraInflacion";
 import CardShell, { type CardStatus } from "./CardShell";
 import { OfflineTag } from "./CardMeta";
 import DetalleInflacion from "./DetalleInflacion";
@@ -27,7 +28,12 @@ export default function InflacionCard({ icon, accent, data, status, savedAt, fav
   const anual = data ? interanual(data) : null;
   const delAnio = data ? acumuladoDelAnio(data) : null;
   const formatear = (valor: number | null) => (valor === null ? "sin dato" : porcentaje(valor, 1));
-  const tituloOffline = "No se pudo actualizar; este es el último valor guardado en este dispositivo";
+  const offline = status === "stale" && (
+    <OfflineTag
+      title="No se pudo actualizar; este es el último valor guardado en este dispositivo"
+      savedAt={savedAt}
+    />
+  );
 
   return (
     <CardShell
@@ -46,6 +52,13 @@ export default function InflacionCard({ icon, accent, data, status, savedAt, fav
               mini: <BarrasMensuales serie={data} />,
               fila: <BarrasMensuales serie={data} decorativa />,
               detalle: <DetalleInflacion serie={data} />,
+              nombreDetalle: "Histórico",
+              calculadora: (
+                <>
+                  {offline && <div className="quoteMeta">{offline}</div>}
+                  <CalculadoraInflacion serie={data} />
+                </>
+              ),
             }
           : undefined
       }
@@ -61,6 +74,10 @@ export default function InflacionCard({ icon, accent, data, status, savedAt, fav
             La interanual (últimos 12 meses) y el acumulado del año se calculan componiendo los datos mensuales, que
             vienen redondeados: pueden diferir en una décima de lo publicado.
           </p>
+          <p>
+            La calculadora acumula la inflación desde el mes siguiente al que elegís hasta el último publicado. Es una
+            referencia: los datos comparables empiezan en 2017.
+          </p>
           <InfoFicha fuente="ArgentinaDatos (dato del INDEC)" referencia="% mensual" referenciaLabel="Unidad" />
         </>
       }
@@ -68,17 +85,16 @@ export default function InflacionCard({ icon, accent, data, status, savedAt, fav
         valor: ultimo && <span className="quoteRow__precio">{texto}</span>,
         detalle: mes,
         chip:
-          status === "stale" ? (
-            <OfflineTag title={tituloOffline} savedAt={savedAt} />
-          ) : previo ? (
+          offline ||
+          (previo && (
             <span className="brechaTag">
               {mesDelDato(previo.fecha).slice(0, 3)}: {porcentaje(previo.valor, 1)}
             </span>
-          ) : null,
+          )),
       }}
       meta={
         <>
-          {status === "stale" && <OfflineTag title={tituloOffline} savedAt={savedAt} />}
+          {offline}
           {previo && (
             <span className="brechaTag">
               {mesDelDato(previo.fecha).split(" ")[0]}: {porcentaje(previo.valor, 1)}

@@ -37,7 +37,7 @@ export default function ShareButton({ texto, label, conTexto = false }: Props) {
 
   return (
     <button
-      className={conTexto ? "shareChip calculadora__compartir" : "shareBtn"}
+      className={conTexto ? "shareChip shareChip--neutral accionResultado" : "shareBtn"}
       onClick={compartir}
       type="button"
       aria-label={label}

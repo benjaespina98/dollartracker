@@ -206,6 +206,15 @@ export function IconRefresh(props: SVGProps<SVGSVGElement>) {
 }
 
 // Compartir (el mismo glifo que iOS/Android: flecha saliendo de una bandeja)
+// Desplegable: la flecha de los selectores
+export function IconChevron(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Svg strokeWidth="2.2" {...props}>
+      <path d="m6 9 6 6 6-6" />
+    </Svg>
+  );
+}
+
 export function IconShare(props: SVGProps<SVGSVGElement>) {
   return (
     <Svg strokeWidth="2" {...props}>
