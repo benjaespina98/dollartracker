@@ -1,7 +1,6 @@
-import { useState, type ChangeEvent, type CSSProperties, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import {
   convertir,
-  formatearEnVivo,
   formatearMoneda,
   MONEDAS_ORIGEN,
   parsearMonto,
@@ -9,6 +8,7 @@ import {
 } from "../lib/conversion";
 import { pesos } from "../lib/format";
 import type { Cotizacion } from "../types";
+import CampoMonto from "./CampoMonto";
 import { OfflineTag } from "./CardMeta";
 import type { CardStatus } from "./CardShell";
 import { IconSwap } from "./icons";
@@ -54,20 +54,6 @@ export default function Conversor({ opciones, montoInicial = "" }: Props) {
     // De mayor a menor; lo que no tiene dato queda al final
     .sort((a, b) => (b.conversion?.valor ?? -1) - (a.conversion?.valor ?? -1));
 
-  function alEscribir(e: ChangeEvent<HTMLInputElement>) {
-    const input = e.target;
-    let valor = input.value;
-    const cursor = input.selectionStart ?? valor.length;
-    // Algunos teclados numéricos solo ofrecen el punto: tipeado, es la coma decimal
-    if ((e.nativeEvent as InputEvent).data === ".") {
-      valor = `${valor.slice(0, cursor - 1)},${valor.slice(cursor)}`;
-    }
-    const formateado = formatearEnVivo(valor, cursor);
-    input.value = formateado.texto;
-    input.setSelectionRange(formateado.cursor, formateado.cursor);
-    setTexto(formateado.texto);
-  }
-
   return (
     <div className="conversor">
       <div className="conversor__entrada">
@@ -86,27 +72,13 @@ export default function Conversor({ opciones, montoInicial = "" }: Props) {
           </button>
         </div>
 
-        <div className="conversor__campo">
-          <span className="conversor__simbolo" aria-hidden="true">
-            {origen.simbolo}
-          </span>
-          <input
-            className="conversor__monto"
-            autoFocus
-            value={texto}
-            onChange={alEscribir}
-            inputMode="decimal"
-            type="text"
-            autoComplete="off"
-            placeholder="0"
-            aria-label={`Monto en ${origen.nombre} a convertir`}
-          />
-          {texto !== "" && (
-            <button type="button" className="conversor__boton" onClick={() => setTexto("")} aria-label="Borrar el monto">
-              ✕
-            </button>
-          )}
-        </div>
+        <CampoMonto
+          simbolo={origen.simbolo}
+          texto={texto}
+          onChange={setTexto}
+          etiqueta={`Monto en ${origen.nombre} a convertir`}
+          autoFocus
+        />
 
         <div className="monedaTabs" role="group" aria-label="Moneda extranjera">
           {DIVISAS.map(({ codigo, nombre }) => (

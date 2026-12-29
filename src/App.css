@@ -2815,6 +2815,103 @@
   color: var(--text-strong);
 }
 
+.detalleInflacion,
+.calculadora {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.detalleInflacion .monedaTabs {
+  flex-shrink: 0;
+}
+
+/* La tarjeta entera no deja seleccionar texto; en los campos hace falta, y en
+   iOS sin esto ni siquiera se puede escribir bien. */
+.calculadora input,
+.calculadora select {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.calculadora__origen {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.calculadora__origen legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.calculadora__origen select {
+  width: 100%;
+  height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--btn-border);
+  background: var(--card-bg);
+  color: var(--text-strong);
+  font: inherit;
+  /* Menos de 16px hace que iOS agrande la pantalla al tocarlo */
+  font-size: 1rem;
+}
+
+.calculadora__resultado {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+}
+
+.calculadora__resultado p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.calculadora__resultado strong {
+  display: block;
+  margin: 2px 0;
+  font-family: var(--font-mono);
+  font-size: clamp(1.3rem, 7cqi, 1.8rem);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  color: var(--text-strong);
+}
+
+.calculadora__variacion {
+  display: block;
+  margin-top: 6px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.calculadora__resultado .shareBtn {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+}
+
+.calculadora__aviso,
+.calculadora__nota {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
 .inflacionResumen {
   display: flex;
   flex-wrap: wrap;

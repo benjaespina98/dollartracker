@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CardStatus } from "./CardShell";
+import CalculadoraInflacion from "./CalculadoraInflacion";
 import AvisoFeriado from "./AvisoFeriado";
 import DetalleInflacion from "./DetalleInflacion";
 import InflacionCard from "./InflacionCard";
@@ -50,6 +51,15 @@ describe("InflacionCard", () => {
     expect(html).toContain('role="slider"');
     expect(html).toContain('aria-valuetext="Noviembre de 2026: 1,5%"');
     expect(html).toContain("5 años");
+    expect(html).toContain("Calculadora");
+  });
+
+  it("la calculadora dice el resultado en una frase y deja compartirlo", () => {
+    const html = renderToStaticMarkup(
+      <CalculadoraInflacion serie={inflacion} montoInicial="100.000" origenInicial="2026-10" />
+    ).replace(/\u00a0/g, " ");
+    expect(html).toContain("$ 100.000,00 de octubre de 2026 equivalen a $ 101.500,00 en noviembre de 2026.");
+    expect(html).toContain("Compartir el resultado");
   });
 });
 

@@ -4,8 +4,12 @@ import { fechaDelDia } from "./format";
 export const INFLACION_URL = "https://api.argentinadatos.com/v1/finanzas/indices/inflacion";
 export const UVA_URL = "https://api.argentinadatos.com/v1/finanzas/indices/uva";
 
-/** Meses de inflación que se guardan: el período más largo del detalle (5 años). */
-export const MESES_A_GUARDAR = 60;
+/**
+ * Primer mes de inflación que se usa. Antes la serie no es comparable: el INDEC
+ * estuvo intervenido desde 2007, suspendió el índice en diciembre de 2015 y el
+ * IPC nacional actual tiene base diciembre de 2016.
+ */
+export const INFLACION_DESDE = "2017-01";
 /** Días de UVA que se guardan: el último año más los valores ya publicados a futuro. */
 export const DIAS_UVA_A_GUARDAR = 450;
 
@@ -58,6 +62,18 @@ function componer(serie: SeriePunto[], cantidad: number): number | null {
     factor *= 1 + valor / 100;
   }
   return (factor - 1) * 100;
+}
+
+/**
+ * Inflación acumulada desde un mes ("2025-01") hasta el último publicado: se
+ * componen los meses siguientes al de origen. 0 si el origen es el último; null
+ * si es posterior o falta algún mes en el medio.
+ */
+export function inflacionDesde(serie: SeriePunto[], mesOrigen: string): number | null {
+  const ultimo = serie.at(-1);
+  if (!ultimo) return null;
+  const meses = numeroDeMes(ultimo.fecha) - numeroDeMes(mesOrigen);
+  return meses < 0 ? null : componer(serie, meses);
 }
 
 /** Inflación de los últimos 12 meses, hasta el último dato. */

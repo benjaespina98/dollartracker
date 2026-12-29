@@ -1,4 +1,4 @@
-import { DIAS_UVA_A_GUARDAR, esSerie, INFLACION_URL, MESES_A_GUARDAR, UVA_URL } from "../lib/economia";
+import { DIAS_UVA_A_GUARDAR, esSerie, INFLACION_DESDE, INFLACION_URL, UVA_URL } from "../lib/economia";
 import { pedirJson } from "../lib/http";
 import { useResource } from "./useResource";
 
@@ -6,7 +6,7 @@ import { useResource } from "./useResource";
 const INTERVALO_MS = 6 * 60 * 60 * 1000;
 
 const pedirInflacion = async (signal: AbortSignal) =>
-  (await pedirJson(INFLACION_URL, signal, esSerie)).slice(-MESES_A_GUARDAR);
+  (await pedirJson(INFLACION_URL, signal, esSerie)).filter((p) => p.fecha >= INFLACION_DESDE);
 
 const pedirUva = async (signal: AbortSignal) =>
   (await pedirJson(UVA_URL, signal, esSerie)).slice(-DIAS_UVA_A_GUARDAR);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { acumuladoDelAnio, esSerie, hastaHoy, interanual, mesDelDato } from "./economia";
+import { acumuladoDelAnio, esSerie, hastaHoy, inflacionDesde, interanual, mesDelDato } from "./economia";
 
 describe("hastaHoy", () => {
   const uva = [
@@ -64,5 +64,33 @@ describe("interanual y acumulado del año", () => {
   it("sin datos no hay resultado", () => {
     expect(interanual([])).toBeNull();
     expect(acumuladoDelAnio([])).toBeNull();
+  });
+});
+
+describe("inflacionDesde", () => {
+  const serie = [
+    { fecha: "2026-01-31", valor: 10 },
+    { fecha: "2026-02-28", valor: 20 },
+    { fecha: "2026-03-31", valor: 50 },
+  ];
+
+  it("compone desde el mes siguiente al de origen: 1,2 × 1,5 = +80%", () => {
+    // El 10% de enero ya está en los precios de enero: no se suma
+    expect(inflacionDesde(serie, "2026-01")).toBeCloseTo(80, 8);
+    expect(1000 * (1 + inflacionDesde(serie, "2026-01")! / 100)).toBeCloseTo(1800, 8);
+  });
+
+  it("con origen en el último mes no hay nada que sumar", () => {
+    expect(inflacionDesde(serie, "2026-03")).toBe(0);
+  });
+
+  it("si falta un mes del período no calcula; si falta el de origen, sí", () => {
+    expect(inflacionDesde([serie[0], serie[2]], "2026-01")).toBeNull();
+    expect(inflacionDesde([serie[1], serie[2]], "2026-01")).toBeCloseTo(80, 8);
+  });
+
+  it("no calcula hacia atrás ni sin datos", () => {
+    expect(inflacionDesde(serie, "2026-04")).toBeNull();
+    expect(inflacionDesde([], "2026-01")).toBeNull();
   });
 });
