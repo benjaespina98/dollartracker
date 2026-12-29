@@ -76,7 +76,10 @@
   --accent-contrast-filter: none;
 
   color: var(--text);
+  /* El único fondo liso vive en html: es lo que iOS muestra al rebotar más
+     allá de los bordes, y tiene que coincidir con theme-color y el manifest. */
   background-color: var(--bg);
+  transition: background-color 0.25s;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -126,12 +129,23 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background-color: var(--bg);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* El brillo de fondo va en una capa fija propia (iOS ignora
+   background-attachment: fixed) y se desvanece antes de los bordes de arriba y
+   abajo, así al rebotar no queda un corte contra el color liso. body no lleva
+   fondo: taparía esta capa. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background-image: radial-gradient(circle at 88% 4%, var(--bg-glow-a), transparent 45%),
     radial-gradient(circle at 6% 92%, var(--bg-glow-b), transparent 45%);
-  background-attachment: fixed;
-  transition: background-color 0.25s;
-  -webkit-tap-highlight-color: transparent;
+  -webkit-mask-image: linear-gradient(transparent, #000 120px, #000 calc(100% - 120px), transparent);
+  mask-image: linear-gradient(transparent, #000 120px, #000 calc(100% - 120px), transparent);
 }
 
 button {
