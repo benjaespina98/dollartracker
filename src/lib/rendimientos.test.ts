@@ -71,6 +71,14 @@ describe("billeterasVigentes", () => {
     const lista = [cuenta("BICA CUENTA POSITIVA 1", { tna: 0, tea: 0 }), cuenta("BELO"), cuenta("UALA")];
     expect(billeterasVigentes(lista, "2026-12-29").map((b) => b.fondo)).toEqual(["UALA"]);
   });
+
+  it("descarta las que son solo para empresas, no las que además aceptan personas", () => {
+    const lista = [
+      cuenta("CRESIUM", { condicionesCorto: "Solo Personas Jurídicas." }),
+      cuenta("AMBAS", { condicionesCorto: "Personas humanas y jurídicas." }),
+    ];
+    expect(billeterasVigentes(lista, "2026-12-29").map((b) => b.fondo)).toEqual(["AMBAS"]);
+  });
 });
 
 describe("opcionesBilleteras", () => {

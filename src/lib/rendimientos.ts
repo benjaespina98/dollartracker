@@ -102,10 +102,15 @@ export function esListaBilleteras(datos: unknown): datos is Billetera[] {
  */
 const EN_CRIPTOPESOS = new Set(["BELO"]);
 
-/** Las billeteras en pesos que rinden algo y tienen un dato reciente respecto de `hoy` ("2026-12-29"). */
+/** Cuentas que la fuente marca como exclusivas de empresas: una persona no puede abrirlas. */
+const SOLO_EMPRESAS = /solo (para )?personas jur[ií]dicas/i;
+
+/** Las billeteras en pesos para personas que rinden algo y tienen un dato reciente respecto de `hoy` ("2026-12-29"). */
 export function billeterasVigentes(lista: Billetera[], hoy: string): Billetera[] {
   const corte = new Date(Date.parse(`${hoy}T00:00:00Z`) - DIAS_DE_VIGENCIA * 86_400_000).toISOString().slice(0, 10);
-  return lista.filter((b) => b.fecha >= corte && b.tna > 0 && !EN_CRIPTOPESOS.has(b.fondo));
+  return lista.filter(
+    (b) => b.fecha >= corte && b.tna > 0 && !EN_CRIPTOPESOS.has(b.fondo) && !SOLO_EMPRESAS.test(b.condicionesCorto ?? "")
+  );
 }
 
 // ── Nombres ────────────────────────────────────────────────────────────────
