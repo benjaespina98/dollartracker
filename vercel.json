@@ -1,5 +1,13 @@
 {
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "dollartracker.vercel.app" }],
+      "destination": "https://dollartracker.com.ar/:path*",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/:slug(dolar-oficial|dolar-blue|dolar-mep|dolar-ccl|dolar-cripto|dolar-tarjeta|euro-hoy|real-hoy|bitcoin-hoy|riesgo-pais)",

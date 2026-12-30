@@ -101,6 +101,13 @@ it("vercel.json envía todas las páginas a api/pagina", () => {
   expect(vercel.rewrites[0].source).toBe(`/:slug(${TODAS_LAS_PAGINAS.map((p) => p.slug).join("|")})`);
 });
 
+it("vercel.json redirige la dirección vieja de Vercel al dominio, sin tocar las vistas previas", () => {
+  const [redireccion] = vercel.redirects;
+  expect(redireccion.has).toEqual([{ type: "host", value: "dollartracker.vercel.app" }]);
+  expect(redireccion.destination).toBe(`${SITIO}/:path*`);
+  expect(redireccion.permanent).toBe(true);
+});
+
 describe("insertarPrecios", () => {
   it("escribe el precio como texto y como datos, sin poder cerrar el script", () => {
     const base = renderizarPagina(indexHtml, PAGINAS[1]);
