@@ -2,9 +2,9 @@
   "trailingSlash": false,
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "dollartracker.vercel.app" }],
-      "destination": "https://dollartracker.com.ar/:path*",
+      "destination": "https://dollartracker.com.ar/$1",
       "permanent": true
     }
   ],

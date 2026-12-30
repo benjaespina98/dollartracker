@@ -104,7 +104,9 @@ it("vercel.json envía todas las páginas a api/pagina", () => {
 it("vercel.json redirige la dirección vieja de Vercel al dominio, sin tocar las vistas previas", () => {
   const [redireccion] = vercel.redirects;
   expect(redireccion.has).toEqual([{ type: "host", value: "dollartracker.vercel.app" }]);
-  expect(redireccion.destination).toBe(`${SITIO}/:path*`);
+  expect(redireccion.destination).toBe(`${SITIO}/$1`);
+  // "/(.*)" y no "/:path*", que en Vercel dejaba afuera la portada
+  expect(redireccion.source).toBe("/(.*)");
   expect(redireccion.permanent).toBe(true);
 });
 
